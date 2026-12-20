@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stride Crew 2027 — 8-Bit Run & Walk Arcade</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-dark: #0b1120;
+      --border: #475569;
+      --tortoise: #22c55e;
+      --tortoise-dark: #14532d;
+      --rabbit: #f97316;
+      --rabbit-dark: #7c2d12;
+      --flamingo: #ec4899;
+      --flamingo-dark: #831843;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --pink: #f472b6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'VT323', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 19px;
+      line-height: 1.35;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .pixel-card {
+      background: var(--panel);
+      border: 4px solid var(--border);
+      box-shadow: 0 6px 0 #020617;
+      border-radius: 0;
+    }
+
+    .pixel-btn {
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 10px;
+      border: 3px solid #f8fafc;
+      box-shadow: 0 4px 0 #020617;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.06s, box-shadow 0.06s;
+      border-radius: 0;
+      text-transform: uppercase;
+    }
+
+    .pixel-btn:hover { filter: brightness(1.1); }
+    .pixel-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #020617; }
+
+    .pixel-btn-green { background: #16a34a; color: #ffffff; border-color: #86efac; }
+    .pixel-btn-orange { background: #ea580c; color: #ffffff; border-color: #fdba74; }
+    .pixel-btn-blue { background: #0284c7; color: #ffffff; border-color: #7dd3fc; }
+    .pixel-btn-gold { background: #ca8a04; color: #0f172a; border-color: #fef08a; }
+    .pixel-btn-dark { background: #334155; color: #f8fafc; border-color: #94a3b8; }
+    .pixel-btn-red { background: #b91c1c; color: #ffffff; border-color: #fca5a5; }
+
+    .pixel-input {
+      background: #0b1120;
+      border: 3px solid #64748b;
+      color: #f8fafc;
+      padding: 8px 10px;
+      font-family: 'VT323', ui-monospace, monospace;
+      font-size: 20px;
+      border-radius: 0;
+      width: 100%;
+      outline: none;
+    }
+
+    .pixel-input:focus {
+      border-color: #facc15;
+    }
+
+    .tab-btn {
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 9px;
+      padding: 10px 12px;
+      border: 3px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      cursor: pointer;
+      white-space: nowrap;
+      border-radius: 0;
+    }
+
+    .tab-btn.active {
+      background: #facc15;
+      color: #0f172a;
+      border-color: #fef9c3;
+      box-shadow: 0 3px 0 #020617;
+    }
+
+    .pixel-bar-bg {
+      background: #0b1120;
+      border: 3px solid #475569;
+      height: 22px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .tortoise-tag {
+      background: var(--tortoise-dark);
+      color: #86efac;
+      border: 2px solid var(--tortoise);
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 8px;
+      padding: 3px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rabbit-tag {
+      background: var(--rabbit-dark);
+      color: #fed7aa;
+      border: 2px solid var(--rabbit);
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 8px;
+      padding: 3px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .flamingo-tag {
+      background: var(--flamingo-dark);
+      color: #fbcfe8;
+      border: 2px solid var(--flamingo);
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 8px;
+      padding: 3px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-slot {
+      background: #0b1120;
+      border: 3px solid #334155;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      transition: border-color 0.15s;
+    }
+
+    .badge-slot.unlocked {
+      background: #172554;
+      border-color: #facc15;
+      box-shadow: 0 4px 0 #020617;
+    }
+
+    .badge-slot.locked svg {
+      filter: grayscale(100%) opacity(0.32);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      background: #facc15;
+      color: #0f172a;
+      border: 4px solid #fef9c3;
+      box-shadow: 0 6px 0 #020617;
+      padding: 12px 16px;
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 10px;
+      line-height: 1.5;
+      max-width: 340px;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="pixel-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1 shrink-0" aria-hidden="true">
+          <span id="header-tortoise-svg"></span>
+          <span id="header-rabbit-svg"></span>
+          <span id="header-flamingo-svg"></span>
+        </div>
+        <div>
+          <h1 class="pixel-font text-base sm:text-xl text-yellow-300 leading-snug">STRIDE CREW 2027</h1>
+          <p class="text-slate-300 text-lg sm:text-xl mt-0.5">Every step counts — walk, jog, or run at your own pace!</p>
+        </div>
+      </div>
+
+    </header>
+
+    <!-- Live Team Battle Scoreboard -->
+    <section class="pixel-card p-4 space-y-3" aria-label="Team Battle Scoreboard">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="pixel-font text-xs text-cyan-300">⚔ TEAM BATTLE (CUMULATIVE KM)</span>
+        <span id="leading-team-pill" class="pixel-font text-[10px] px-3 py-1 border-2 border-yellow-300 bg-slate-900 text-yellow-300">TIE</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Tortoise Card -->
+        <div class="bg-slate-950 border-4 border-green-500 p-3 flex items-center gap-3">
+          <div id="battle-tortoise-icon" class="shrink-0"></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between">
+              <span class="pixel-font text-xs text-green-400">TORTOISE</span>
+              <span id="t-members" class="text-slate-400 text-base">0 players</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-4 mt-1">
+              <span id="t-dist" class="pixel-font text-sm text-white">0.0 km</span>
+              <span id="t-time" class="text-green-300 text-lg">0.0 hrs</span>
+              <span id="t-xp" class="text-yellow-300 text-lg">0 XP</span>
+            </div>
+            <div class="text-slate-500 text-base">Slow &amp; steady crew</div>
+          </div>
+        </div>
+
+        <!-- Rabbit Card -->
+        <div class="bg-slate-950 border-4 border-orange-500 p-3 flex items-center gap-3">
+          <div id="battle-rabbit-icon" class="shrink-0"></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between">
+              <span class="pixel-font text-xs text-orange-400">RABBIT</span>
+              <span id="r-members" class="text-slate-400 text-base">0 players</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-4 mt-1">
+              <span id="r-dist" class="pixel-font text-sm text-white">0.0 km</span>
+              <span id="r-time" class="text-orange-300 text-lg">0.0 hrs</span>
+              <span id="r-xp" class="text-yellow-300 text-lg">0 XP</span>
+            </div>
+            <div class="text-slate-500 text-base">Sprint &amp; surge crew</div>
+          </div>
+        </div>
+
+        <!-- Flamingo Card -->
+        <div class="bg-slate-950 border-4 border-pink-500 p-3 flex items-center gap-3">
+          <div id="battle-flamingo-icon" class="shrink-0"></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between">
+              <span class="pixel-font text-xs text-pink-400">FLAMINGO</span>
+              <span id="f-members" class="text-slate-400 text-base">0 players</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-4 mt-1">
+              <span id="f-dist" class="pixel-font text-sm text-white">0.0 km</span>
+              <span id="f-time" class="text-pink-300 text-lg">0.0 hrs</span>
+              <span id="f-xp" class="text-yellow-300 text-lg">0 XP</span>
+            </div>
+            <div class="text-slate-500 text-base">Fabulous &amp; fearless crew</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tug-of-war bar -->
+      <div>
+        <div class="pixel-bar-bg flex">
+          <div id="bar-tortoise" class="h-full bg-green-500 transition-all duration-300" style="width:33%"></div>
+          <div id="bar-rabbit" class="h-full bg-orange-500 transition-all duration-300" style="width:34%"></div>
+          <div id="bar-flamingo" class="h-full bg-pink-500 transition-all duration-300" style="width:33%"></div>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 text-base text-slate-400 mt-1">
+          <span id="bar-tortoise-pct" class="text-green-400">Tortoise 33%</span>
+          <span id="bar-rabbit-pct" class="text-orange-400">Rabbit 34%</span>
+          <span id="bar-flamingo-pct" class="text-pink-400">Flamingo 33%</span>
+          <span id="sample-banner" class="text-yellow-300 w-full text-center text-sm sm:text-base">2027 official window: Jan 1 – Dec 30, 2027 (Dec 2026 runs stay test-only)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nav Tabs -->
+    <nav class="flex gap-2 overflow-x-auto pb-1" role="tablist">
+      <button class="tab-btn active" data-tab="board" role="tab">Leaderboard</button>
+      <button class="tab-btn" data-tab="log" role="tab">Log Run/Walk</button>
+      <button class="tab-btn" data-tab="players" role="tab">Crew &amp; Aims</button>
+      <button class="tab-btn" data-tab="weighin" role="tab">🔒 Private 3M Stats</button>
+      <button class="tab-btn" data-tab="badges" role="tab">Badges</button>
+      <button class="tab-btn" data-tab="review" role="tab">3/6/9/12M Review</button>
+    </nav>
+
+    <!-- TAB 1: LEADERBOARD -->
+    <main id="tab-board" class="space-y-5">
+      <!-- Period Filter & Quick KPIs -->
+      <div class="pixel-card p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <h2 class="pixel-font text-xs sm:text-sm text-yellow-300">🏆 ARCADE LEADERBOARD</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-period" class="pixel-input !w-auto">
+              <option value="ALL">All 2027 (Cumulative)</option>
+              <option value="WEEK">Weekly View</option>
+              <option value="MONTH">Monthly View</option>
+              <option value="TEST2026">2026 Pre-Season (Test)</option>
+            </select>
+            <select id="filter-week" class="pixel-input !w-auto hidden"></select>
+            <select id="filter-month" class="pixel-input !w-auto hidden"></select>
+            <select id="filter-sort" class="pixel-input !w-auto">
+              <option value="distance">Sort: Distance (km)</option>
+              <option value="time">Sort: Time (min)</option>
+              <option value="xp">Sort: XP</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-slate-950 border-2 border-slate-600 p-3">
+            <div class="text-slate-400 text-base">CREW DISTANCE</div>
+            <div id="kpi-dist" class="pixel-font text-base text-green-400 mt-1">0.0 km</div>
+          </div>
+          <div class="bg-slate-950 border-2 border-slate-600 p-3">
+            <div class="text-slate-400 text-base">ACTIVE TIME</div>
+            <div id="kpi-time" class="pixel-font text-base text-cyan-400 mt-1">0.0 hrs</div>
+          </div>
+          <div class="bg-slate-950 border-2 border-slate-600 p-3">
+            <div class="text-slate-400 text-base">SESSIONS LOGGED</div>
+            <div id="kpi-sessions" class="pixel-font text-base text-yellow-300 mt-1">0</div>
+          </div>
+          <div class="bg-slate-950 border-2 border-slate-600 p-3">
+            <div class="text-slate-400 text-base">GROUP TARGET (KM)</div>
+            <div class="flex items-center gap-2 mt-1">
+              <input id="input-group-target" type="number" min="10" step="50" class="pixel-input !py-0.5 !text-lg !w-24" />
+              <span id="kpi-target-pct" class="pixel-font text-[10px] text-orange-400">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-950 border-b-4 border-slate-600 text-slate-300">
+                <th class="p-2 pixel-font text-[9px]">RK</th>
+                <th class="p-2 pixel-font text-[9px]">PLAYER</th>
+                <th class="p-2 pixel-font text-[9px]">TEAM</th>
+                <th class="p-2 pixel-font text-[9px]">LVL</th>
+                <th class="p-2 pixel-font text-[9px]">XP</th>
+                <th class="p-2 pixel-font text-[9px]">RUN KM</th>
+                <th class="p-2 pixel-font text-[9px]">WALK KM</th>
+                <th class="p-2 pixel-font text-[9px]">TOTAL KM</th>
+                <th class="p-2 pixel-font text-[9px]">TIME</th>
+                <th class="p-2 pixel-font text-[9px]">GOAL %</th>
+                <th class="p-2 pixel-font text-[9px]">BADGES</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="pixel-card p-4">
+          <h3 class="pixel-font text-[11px] text-cyan-300 mb-3">PLAYER DISTANCE (KM)</h3>
+          <div class="relative h-64">
+            <canvas id="chart-players"></canvas>
+          </div>
+        </div>
+        <div class="pixel-card p-4">
+          <h3 class="pixel-font text-[11px] text-green-300 mb-3">MONTHLY CUMULATIVE KM (2027)</h3>
+          <div class="relative h-64">
+            <canvas id="chart-monthly"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: LOG RUN/WALK -->
+    <section id="tab-log" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div class="lg:col-span-2 pixel-card p-4 space-y-3">
+          <h2 class="pixel-font text-xs text-yellow-300">✚ LOG ACTIVITY</h2>
+          <form id="form-activity" class="space-y-3">
+            <div>
+              <label class="block text-slate-300 mb-1" for="act-player">Player</label>
+              <select id="act-player" class="pixel-input" required></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-300 mb-1" for="act-date">Date</label>
+                <input id="act-date" type="date" class="pixel-input" required />
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1" for="act-type">Type</label>
+                <select id="act-type" class="pixel-input">
+                  <option value="Run">Run</option>
+                  <option value="Walk">Walk</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-300 mb-1" for="act-dist">Distance (km)</label>
+                <input id="act-dist" type="number" step="0.1" min="0.1" placeholder="5.0" class="pixel-input" required />
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1" for="act-time">Duration (min)</label>
+                <input id="act-time" type="number" step="1" min="1" placeholder="35" class="pixel-input" required />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-300 mb-1" for="act-note">Note / Route (optional)</label>
+              <input id="act-note" type="text" placeholder="Morning park loop" class="pixel-input" />
+            </div>
+            <button type="submit" id="btn-save-activity" class="pixel-btn pixel-btn-green w-full">Save Activity &amp; Claim XP</button>
+          </form>
+          <p class="text-slate-400 text-base">XP Formula: <code>(km × 10) + (minutes ÷ 2)</code>. Walks count just as much for consistency badges!</p>
+
+          <div class="border-t-4 border-slate-700 pt-3 mt-3 space-y-2">
+            <h3 class="pixel-font text-[10px] text-yellow-300">📷 PROOF SCREENSHOT (REQUIRED)</h3>
+            <p class="text-slate-400 text-base leading-tight">Attach a Strava, Apple Watch, or treadmill photo to unlock logging. Resized automatically to keep the app fast.</p>
+            <label class="pixel-btn pixel-btn-blue w-full text-center block cursor-pointer">
+              Attach Proof Screenshot *
+              <input id="act-proof-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <div id="act-proof-error" class="hidden text-red-400 text-base font-bold">⚠ Please attach a proof screenshot before saving!</div>
+            <div id="act-proof-preview-wrap" class="hidden flex items-center gap-3 bg-slate-950 border-2 border-cyan-500 p-2">
+              <img id="act-proof-preview" src="" alt="Proof preview" class="w-16 h-16 object-cover border border-slate-600" />
+              <div class="flex-1 min-w-0">
+                <div class="text-green-400 text-base">Screenshot ready!</div>
+                <button type="button" id="btn-clear-proof" class="text-red-400 hover:text-red-200 text-base underline">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 pixel-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="pixel-font text-xs text-cyan-300">RECENT ACTIVITY LOG</h2>
+            <div class="flex items-center gap-2">
+              <span id="flag-count-pill" class="pixel-font text-[9px] px-2 py-1 border-2 border-green-500 bg-green-950 text-green-300">ALL CLEAN</span>
+              <span id="log-count" class="text-slate-400 text-base">0 entries</span>
+            </div>
+          </div>
+          <p class="text-slate-400 text-base">Auto-flags runs faster than <code>3:00 min/km</code>, walks faster than <code>6:30 min/km</code>, sessions over <code>50 km</code>, or duplicate logs. Click 📷 to inspect proof or ✓ to verify.</p>
+          <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-950 border-b-2 border-slate-600 text-slate-300 sticky top-0">
+                  <th class="p-2 pixel-font text-[9px]">DATE</th>
+                  <th class="p-2 pixel-font text-[9px]">PLAYER</th>
+                  <th class="p-2 pixel-font text-[9px]">TYPE</th>
+                  <th class="p-2 pixel-font text-[9px]">KM</th>
+                  <th class="p-2 pixel-font text-[9px]">PACE</th>
+                  <th class="p-2 pixel-font text-[9px]">PROOF</th>
+                  <th class="p-2 pixel-font text-[9px]">CHECK</th>
+                  <th class="p-2 pixel-font text-[9px]">XP</th>
+                  <th class="p-2 pixel-font text-[9px]">DEL</th>
+                </tr>
+              </thead>
+              <tbody id="activity-log-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CREW & AIMS -->
+    <section id="tab-players" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div class="lg:col-span-2 pixel-card p-4 space-y-3">
+          <h2 class="pixel-font text-xs text-yellow-300">👤 ADD / EDIT PLAYER</h2>
+          <form id="form-player" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-300 mb-1" for="pl-name">Display Name</label>
+                <input id="pl-name" type="text" placeholder="e.g. Alex" class="pixel-input" required />
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1" for="pl-pin">Private PIN (4 digits)</label>
+                <input id="pl-pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" class="pixel-input" required />
+              </div>
+            </div>
+            <div class="bg-slate-950 border-2 border-yellow-400 p-2.5 text-base text-yellow-200">
+              🎲 <strong>Team Assignment:</strong> Auto-randomized evenly across <span class="text-green-400">Tortoise</span>, <span class="text-orange-400">Rabbit</span>, and <span class="text-pink-400">Flamingo</span> when you register!
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-300 mb-1" for="pl-height">Height (cm)</label>
+                <input id="pl-height" type="number" min="100" max="240" placeholder="170" class="pixel-input" required />
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1" for="pl-weight">Start Weight (kg)</label>
+                <input id="pl-weight" type="number" step="0.1" min="25" max="250" placeholder="72.0" class="pixel-input" required />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-300 mb-1" for="pl-dist-aim">Monthly km Aim</label>
+                <input id="pl-dist-aim" type="number" step="1" min="1" placeholder="40" class="pixel-input" required />
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1" for="pl-wt-aim">Monthly Loss Aim (kg)</label>
+                <input id="pl-wt-aim" type="number" step="0.1" min="0" placeholder="1.0" class="pixel-input" required />
+              </div>
+            </div>
+            <button type="submit" class="pixel-btn pixel-btn-gold w-full">Join Stride Crew</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-3 pixel-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="pixel-font text-xs text-cyan-300">CREW ROSTER &amp; MONTHLY AIMS</h2>
+            <button type="button" id="btn-shuffle-teams" class="pixel-btn pixel-btn-blue">🎲 Shuffle Equal Teams</button>
+          </div>
+          <div id="crew-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRIVATE 3-MONTHLY STATS & BMI VAULT -->
+    <section id="tab-weighin" class="hidden space-y-5">
+      <div id="vault-locked-panel" class="pixel-card p-5 max-w-lg mx-auto space-y-4">
+        <div class="space-y-1">
+          <h2 class="pixel-font text-xs text-yellow-300">🔒 PRIVATE 3-MONTHLY VAULT</h2>
+          <p class="text-slate-300 text-lg">BMI, height, and weight are hidden from the public leaderboard and assessed every <strong>3 months (Q1–Q4)</strong>. Enter your 4-digit PIN to view only your own stats.</p>
+        </div>
+        <form id="form-unlock-vault" class="space-y-3">
+          <div>
+            <label class="block text-slate-300 mb-1" for="vault-player-select">Select Your Player</label>
+            <select id="vault-player-select" class="pixel-input" required></select>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1" for="vault-pin-input">4-Digit Private PIN</label>
+            <input id="vault-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="Demo PIN: 1234" class="pixel-input" required />
+          </div>
+          <button type="submit" class="pixel-btn pixel-btn-gold w-full">Unlock My Private Stats</button>
+        </form>
+        <p class="text-slate-500 text-base">Note: Demo players use PIN <code>1234</code>. This lock protects on-screen privacy on shared views (stored locally in your browser).</p>
+      </div>
+
+      <div id="vault-unlocked-panel" class="hidden space-y-5">
+        <div class="pixel-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="pixel-font text-xs text-green-400">🔓 UNLOCKED: <span id="vault-active-name">PLAYER</span></span>
+            <p class="text-slate-400 text-base">Only visible here • Assessed every 3 months (Q1–Q4)</p>
+          </div>
+          <button id="btn-lock-vault" class="pixel-btn pixel-btn-red">Lock Vault</button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="pixel-card p-3">
+            <div class="text-slate-400 text-base">HEIGHT</div>
+            <div id="v-height" class="pixel-font text-sm text-white mt-1">-- cm</div>
+          </div>
+          <div class="pixel-card p-3">
+            <div class="text-slate-400 text-base">LATEST WEIGHT</div>
+            <div id="v-weight" class="pixel-font text-sm text-cyan-300 mt-1">-- kg</div>
+          </div>
+          <div class="pixel-card p-3">
+            <div class="text-slate-400 text-base">PERSONAL BMI</div>
+            <div id="v-bmi" class="pixel-font text-sm text-yellow-300 mt-1">--</div>
+          </div>
+          <div class="pixel-card p-3">
+            <div class="text-slate-400 text-base">3-MO LOSS AIM</div>
+            <div id="v-aim" class="pixel-font text-sm text-pink-300 mt-1">-- kg</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <div class="lg:col-span-2 pixel-card p-4 space-y-3">
+            <h2 class="pixel-font text-xs text-yellow-300">⚖ LOG 3-MONTH CHECK-IN</h2>
+            <form id="form-weighin" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-300 mb-1" for="wt-quarter">Quarter</label>
+                  <select id="wt-quarter" class="pixel-input"></select>
+                </div>
+                <div>
+                  <label class="block text-slate-300 mb-1" for="wt-val">Weight (kg)</label>
+                  <input id="wt-val" type="number" step="0.1" min="25" max="250" placeholder="71.2" class="pixel-input" required />
+                </div>
+              </div>
+              <button type="submit" class="pixel-btn pixel-btn-orange w-full">Save Quarterly Check-In</button>
+            </form>
+            <p class="text-slate-400 text-base">Check-in cadence: Q1 (Jan–Mar), Q2 (Apr–Jun), Q3 (Jul–Sep), Q4 (Oct–Dec).</p>
+          </div>
+
+          <div class="lg:col-span-3 pixel-card p-4 space-y-3">
+            <h2 class="pixel-font text-xs text-cyan-300">MY 3-MONTHLY WEIGHT &amp; BMI LOG</h2>
+            <div class="overflow-x-auto max-h-96 overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-950 border-b-2 border-slate-600 text-slate-300 sticky top-0">
+                    <th class="p-2 pixel-font text-[9px]">QUARTER</th>
+                    <th class="p-2 pixel-font text-[9px]">WEIGHT</th>
+                    <th class="p-2 pixel-font text-[9px]">Δ VS START</th>
+                    <th class="p-2 pixel-font text-[9px]">BMI</th>
+                    <th class="p-2 pixel-font text-[9px]">DEL</th>
+                  </tr>
+                </thead>
+                <tbody id="weighin-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BADGES -->
+    <section id="tab-badges" class="hidden space-y-4">
+      <div class="pixel-card p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="pixel-font text-xs sm:text-sm text-yellow-300">★ 8-BIT BADGE TROPHY CASE (<span id="badge-unlocked-count">0/65</span>)</h2>
+            <p class="text-slate-400 text-base mt-1">65 badges including 14 KL → Malaysia state stops &amp; 3-6-9-12 month checkpoints (ending Dec 30, 2027)!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="badge-player-filter" class="pixel-input !w-auto"></select>
+            <select id="badge-category-filter" class="pixel-input !w-auto">
+              <option value="ALL">All (65)</option>
+              <option value="TL">📅 3-6-9-12M Timeline (4)</option>
+              <option value="MY">🇲🇾 KL → Malaysia (14)</option>
+              <option value="CORE">Milestones (47)</option>
+            </select>
+            <select id="badge-status-filter" class="pixel-input !w-auto">
+              <option value="ALL">Any Status</option>
+              <option value="UNLOCKED">Unlocked Only</option>
+              <option value="LOCKED">Locked Only</option>
+            </select>
+          </div>
+        </div>
+        <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 3/6/9/12M REVIEW -->
+    <section id="tab-review" class="hidden space-y-4">
+      <div class="pixel-card p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="pixel-font text-xs sm:text-sm text-yellow-300">📊 3 / 6 / 9 / 12-MONTH BOSS REVIEW</h2>
+            <p id="review-window-note" class="text-slate-400 text-base mt-1">Window: Jan 1 – Mar 31, 2027 (3-month checkpoint)</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-rev-3m" class="pixel-btn pixel-btn-gold">3M (Jan–Mar)</button>
+            <button id="btn-rev-6m" class="pixel-btn pixel-btn-dark">6M (Jan–Jun)</button>
+            <button id="btn-rev-9m" class="pixel-btn pixel-btn-dark">9M (Jan–Sep)</button>
+            <button id="btn-rev-12m" class="pixel-btn pixel-btn-dark">12M (to Dec 29)</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-950 border-b-4 border-slate-600 text-slate-300">
+                <th class="p-2 pixel-font text-[9px]">PLAYER</th>
+                <th class="p-2 pixel-font text-[9px]">TEAM</th>
+                <th class="p-2 pixel-font text-[9px]">DIST (KM)</th>
+                <th class="p-2 pixel-font text-[9px]">AIM (KM)</th>
+                <th class="p-2 pixel-font text-[9px]">AIM %</th>
+                <th class="p-2 pixel-font text-[9px]">TIME (HRS)</th>
+                <th class="p-2 pixel-font text-[9px]">BODY / BMI</th>
+                <th class="p-2 pixel-font text-[9px]">LVL</th>
+                <th class="p-2 pixel-font text-[9px]">STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="review-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Proof Screenshot Modal -->
+  <div id="modal-proof" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="pixel-card max-w-md w-full p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="pixel-font text-[10px] text-cyan-300">📷 PROOF SCREENSHOT</h3>
+        <button id="btn-proof-close" class="text-slate-400 hover:text-white px-2">✕</button>
+      </div>
+      <div id="modal-proof-meta" class="text-slate-200 text-lg"></div>
+      <img id="modal-proof-img" src="" alt="Activity proof screenshot" class="w-full max-h-80 object-contain bg-slate-950 border-2 border-slate-600" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-proof-verify" class="pixel-btn pixel-btn-green">✓ Mark Verified</button>
+        <button id="btn-proof-done" class="pixel-btn pixel-btn-dark">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = 'stride_crew_2027_v1';
+
+    // Pixel SVG Sprites
+    const TORTOISE_SVG = (size = 36) => `
+      <svg width="${size}" height="${size}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <rect x="4" y="5" width="7" height="5" fill="#16a34a"/>
+        <rect x="5" y="4" width="5" height="1" fill="#4ade80"/>
+        <rect x="6" y="6" width="3" height="2" fill="#86efac"/>
+        <rect x="3" y="9" width="9" height="1" fill="#14532d"/>
+        <rect x="11" y="7" width="3" height="2" fill="#4ade80"/>
+        <rect x="13" y="7" width="1" height="1" fill="#0f172a"/>
+        <rect x="2" y="8" width="1" height="1" fill="#4ade80"/>
+        <rect x="4" y="10" width="2" height="2" fill="#22c55e"/>
+        <rect x="9" y="10" width="2" height="2" fill="#22c55e"/>
+      </svg>`;
+
+    const FLAMINGO_SVG = (size = 36) => `
+      <svg width="${size}" height="${size}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <rect x="9" y="2" width="3" height="2" fill="#f472b6"/>
+        <rect x="12" y="3" width="1" height="1" fill="#f8fafc"/>
+        <rect x="13" y="3" width="1" height="2" fill="#0f172a"/>
+        <rect x="10" y="2" width="1" height="1" fill="#0f172a"/>
+        <rect x="9" y="4" width="2" height="3" fill="#ec4899"/>
+        <rect x="8" y="6" width="2" height="2" fill="#ec4899"/>
+        <rect x="4" y="7" width="6" height="3" fill="#f472b6"/>
+        <rect x="5" y="8" width="4" height="2" fill="#ec4899"/>
+        <rect x="3" y="8" width="1" height="2" fill="#db2777"/>
+        <rect x="7" y="10" width="1" height="4" fill="#fb7185"/>
+        <rect x="6" y="11" width="1" height="1" fill="#fb7185"/>
+        <rect x="5" y="12" width="2" height="1" fill="#fb7185"/>
+        <rect x="6" y="14" width="3" height="1" fill="#fb7185"/>
+      </svg>`;
+
+    const RABBIT_SVG = (size = 36) => `
+      <svg width="${size}" height="${size}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <rect x="4" y="2" width="2" height="4" fill="#fb923c"/>
+        <rect x="8" y="2" width="2" height="4" fill="#fb923c"/>
+        <rect x="5" y="3" width="1" height="2" fill="#fed7aa"/>
+        <rect x="9" y="3" width="1" height="2" fill="#fed7aa"/>
+        <rect x="4" y="6" width="6" height="4" fill="#f97316"/>
+        <rect x="5" y="7" width="1" height="1" fill="#0f172a"/>
+        <rect x="8" y="7" width="1" height="1" fill="#0f172a"/>
+        <rect x="6" y="8" width="2" height="1" fill="#fed7aa"/>
+        <rect x="4" y="10" width="6" height="2" fill="#ea580c"/>
+        <rect x="10" y="10" width="2" height="2" fill="#fff7ed"/>
+        <rect x="4" y="12" width="2" height="2" fill="#fb923c"/>
+        <rect x="8" y="12" width="2" height="2" fill="#fb923c"/>
+      </svg>`;
+
+    function makeBadgeSvg(bg, fg, iconPath) {
+      return `
+        <svg width="48" height="48" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="2" y="1" width="12" height="14" fill="${bg}"/>
+          <rect x="1" y="2" width="14" height="12" fill="${bg}"/>
+          <rect x="3" y="2" width="10" height="1" fill="${fg}" opacity="0.45"/>
+          <rect x="3" y="13" width="10" height="1" fill="#020617" opacity="0.45"/>
+          ${iconPath}
+        </svg>`;
+    }
+
+    const BADGES = [
+      { id: 'first_step', name: 'FIRST STEP', desc: 'Log your first run or walk', bg: '#16a34a', fg: '#dcfce7',
+        svg: makeBadgeSvg('#16a34a','#bbf7d0','<rect x="5" y="5" width="2" height="6" fill="#fef08a"/><rect x="7" y="9" width="4" height="2" fill="#fef08a"/>'),
+        check: s => s.sessions >= 1 },
+      { id: 'hat_trick', name: 'HAT TRICK', desc: 'Complete 3+ logged sessions', bg: '#0284c7', fg: '#bae6fd',
+        svg: makeBadgeSvg('#0284c7','#bae6fd','<rect x="4" y="9" width="2" height="3" fill="#fef08a"/><rect x="7" y="7" width="2" height="5" fill="#fef08a"/><rect x="10" y="4" width="2" height="8" fill="#fef08a"/>'),
+        check: s => s.sessions >= 3 },
+      { id: 'iron_habit', name: 'IRON HABIT', desc: 'Complete 10+ logged sessions', bg: '#334155', fg: '#e2e8f0',
+        svg: makeBadgeSvg('#334155','#cbd5e1','<rect x="4" y="5" width="8" height="2" fill="#38bdf8"/><rect x="4" y="9" width="8" height="2" fill="#38bdf8"/><rect x="7" y="4" width="2" height="8" fill="#f8fafc"/>'),
+        check: s => s.sessions >= 10 },
+      { id: 'active_week', name: '3-DAY BLITZ', desc: '3+ sessions in one single week', bg: '#0d9488', fg: '#ccfbf1',
+        svg: makeBadgeSvg('#0d9488','#99f6e4','<rect x="4" y="6" width="2" height="5" fill="#fef08a"/><rect x="7" y="4" width="2" height="7" fill="#fef08a"/><rect x="10" y="6" width="2" height="5" fill="#fef08a"/>'),
+        check: s => s.maxWeekSessions >= 3 },
+      { id: 'weekend_warrior', name: 'WKND WARRIOR', desc: 'Log 3+ Saturday/Sunday sessions', bg: '#65a30d', fg: '#ecfccb',
+        svg: makeBadgeSvg('#65a30d','#d9f99d','<rect x="4" y="4" width="8" height="8" fill="#fef9c3"/><rect x="5" y="6" width="6" height="5" fill="#365314"/><rect x="6" y="7" width="2" height="2" fill="#fef08a"/><rect x="9" y="7" width="1" height="2" fill="#fef08a"/>'),
+        check: s => s.weekendSessions >= 3 },
+      { id: 'walker_zen', name: 'STROLL BOSS', desc: 'Log 10+ km of walking', bg: '#059669', fg: '#d1fae5',
+        svg: makeBadgeSvg('#059669','#a7f3d0','<rect x="4" y="7" width="8" height="3" fill="#fef9c3"/><rect x="6" y="5" width="4" height="2" fill="#fef9c3"/><rect x="5" y="10" width="2" height="2" fill="#86efac"/><rect x="9" y="10" width="2" height="2" fill="#86efac"/>'),
+        check: s => s.walkKm >= 10 },
+      { id: 'power_walker', name: 'POWER WALKER', desc: 'Log 25+ km of walking', bg: '#047857', fg: '#6ee7b7',
+        svg: makeBadgeSvg('#047857','#6ee7b7','<rect x="6" y="3" width="4" height="3" fill="#fef08a"/><rect x="5" y="7" width="6" height="4" fill="#fef08a"/><rect x="4" y="11" width="3" height="2" fill="#fff"/><rect x="9" y="11" width="3" height="2" fill="#fff"/>'),
+        check: s => s.walkKm >= 25 },
+      { id: 'zen_wanderer', name: 'ZEN WANDERER', desc: 'Log 100+ km of walking', bg: '#065f46', fg: '#a7f3d0',
+        svg: makeBadgeSvg('#065f46','#a7f3d0','<rect x="7" y="3" width="2" height="8" fill="#86efac"/><rect x="4" y="5" width="8" height="3" fill="#4ade80"/><rect x="5" y="10" width="6" height="2" fill="#fef08a"/>'),
+        check: s => s.walkKm >= 100 },
+      { id: 'runner_spark', name: 'TURBO SHOES', desc: 'Log 10+ km of running', bg: '#ea580c', fg: '#fed7aa',
+        svg: makeBadgeSvg('#ea580c','#fed7aa','<rect x="8" y="3" width="3" height="2" fill="#fef08a"/><rect x="6" y="5" width="4" height="3" fill="#fef08a"/><rect x="5" y="8" width="5" height="2" fill="#fef08a"/><rect x="7" y="10" width="2" height="3" fill="#fef08a"/>'),
+        check: s => s.runKm >= 10 },
+      { id: 'double_trouble', name: 'BIG DAY OUT', desc: 'One single session of 10+ km', bg: '#e11d48', fg: '#fecdd3',
+        svg: makeBadgeSvg('#e11d48','#fecdd3','<rect x="4" y="5" width="3" height="6" fill="#fef08a"/><rect x="9" y="5" width="3" height="6" fill="#fef08a"/><rect x="7" y="7" width="2" height="2" fill="#fff"/>'),
+        check: s => s.maxSessionKm >= 10 },
+      { id: 'ten_k', name: '10K CLUB', desc: 'Reach 10 km cumulative', bg: '#7c3aed', fg: '#ddd6fe',
+        svg: makeBadgeSvg('#7c3aed','#ddd6fe','<rect x="4" y="5" width="2" height="6" fill="#fff"/><rect x="8" y="5" width="4" height="6" fill="#fff"/><rect x="9" y="6" width="2" height="4" fill="#7c3aed"/>'),
+        check: s => s.totalKm >= 10 },
+      { id: 'half_marathon', name: 'HALF HERO', desc: 'Reach 21.1 km cumulative', bg: '#6d28d9', fg: '#ddd6fe',
+        svg: makeBadgeSvg('#6d28d9','#ddd6fe','<rect x="4" y="5" width="8" height="2" fill="#fef08a"/><rect x="4" y="8" width="5" height="2" fill="#fff"/><rect x="10" y="8" width="2" height="4" fill="#fef08a"/>'),
+        check: s => s.totalKm >= 21.1 },
+      { id: 'marathon_month', name: 'MARATHON MO.', desc: '42.2+ km in a single month', bg: '#c026d3', fg: '#f5d0fe',
+        svg: makeBadgeSvg('#c026d3','#f5d0fe','<rect x="4" y="4" width="8" height="3" fill="#fef08a"/><rect x="4" y="8" width="8" height="4" fill="#fff"/><rect x="6" y="9" width="4" height="2" fill="#c026d3"/>'),
+        check: s => s.maxMonthKm >= 42.2 },
+      { id: 'fifty_k', name: '50K KNIGHT', desc: 'Reach 50 km cumulative', bg: '#4f46e5', fg: '#c7d2fe',
+        svg: makeBadgeSvg('#4f46e5','#c7d2fe','<rect x="4" y="4" width="8" height="5" fill="#fef08a"/><rect x="5" y="9" width="6" height="2" fill="#fef08a"/><rect x="7" y="11" width="2" height="2" fill="#fef08a"/>'),
+        check: s => s.totalKm >= 50 },
+      { id: 'centurion', name: '100K BOSS', desc: 'Reach 100 km cumulative', bg: '#1d4ed8', fg: '#bfdbfe',
+        svg: makeBadgeSvg('#1d4ed8','#bfdbfe','<rect x="4" y="4" width="8" height="6" fill="#facc15"/><rect x="6" y="6" width="4" height="2" fill="#1d4ed8"/><rect x="5" y="10" width="6" height="2" fill="#fff"/>'),
+        check: s => s.totalKm >= 100 },
+      { id: 'kl_to_ipoh', cat: 'MY', name: 'KL TO IPOH', desc: 'Walk/run 205 km cumulative!', bg: '#0369a1', fg: '#bae6fd',
+        svg: makeBadgeSvg('#0369a1','#bae6fd','<rect x="3" y="9" width="10" height="3" fill="#475569"/><rect x="4" y="10" width="2" height="1" fill="#fef08a"/><rect x="8" y="10" width="2" height="1" fill="#fef08a"/><rect x="6" y="4" width="4" height="4" fill="#38bdf8"/>'),
+        check: s => s.totalKm >= 205 },
+      { id: 'time_lord', name: 'TIME LORD', desc: 'Log 3+ active hours (180m)', bg: '#0891b2', fg: '#a5f3fc',
+        svg: makeBadgeSvg('#0891b2','#a5f3fc','<rect x="4" y="4" width="8" height="8" fill="#fef9c3"/><rect x="5" y="5" width="6" height="6" fill="#0e7490"/><rect x="7" y="6" width="1" height="3" fill="#fef08a"/><rect x="8" y="8" width="2" height="1" fill="#fef08a"/>'),
+        check: s => s.totalMin >= 180 },
+      { id: 'ten_hour', name: '10H GRINDER', desc: 'Log 10+ active hours (600m)', bg: '#0e7490', fg: '#cffafe',
+        svg: makeBadgeSvg('#0e7490','#cffafe','<rect x="5" y="3" width="6" height="2" fill="#fef08a"/><rect x="4" y="5" width="8" height="6" fill="#22d3ee"/><rect x="6" y="6" width="4" height="4" fill="#083344"/><rect x="5" y="11" width="6" height="2" fill="#fef08a"/>'),
+        check: s => s.totalMin >= 600 },
+      { id: 'xp_hunter', name: 'LEVEL UP!', desc: 'Earn 250+ XP (reach LV 2)', bg: '#ca8a04', fg: '#fef08a',
+        svg: makeBadgeSvg('#ca8a04','#fef08a','<rect x="7" y="3" width="2" height="3" fill="#fff"/><rect x="5" y="6" width="6" height="2" fill="#fff"/><rect x="7" y="8" width="2" height="5" fill="#fff"/>'),
+        check: s => s.xp >= 250 },
+      { id: 'arcade_master', name: 'ARCADE PRO', desc: 'Earn 1,000+ XP (reach LV 5)', bg: '#a16207', fg: '#fde047',
+        svg: makeBadgeSvg('#a16207','#fde047','<rect x="3" y="6" width="10" height="5" fill="#1e293b"/><rect x="4" y="7" width="3" height="1" fill="#facc15"/><rect x="5" y="6" width="1" height="3" fill="#facc15"/><rect x="10" y="7" width="1" height="1" fill="#f43f5e"/><rect x="11" y="8" width="1" height="1" fill="#22c55e"/>'),
+        check: s => s.xp >= 1000 },
+      { id: 'goal_crusher', name: 'GOAL CRUSHER', desc: 'Hit 100% of monthly km aim', bg: '#15803d', fg: '#bbf7d0',
+        svg: makeBadgeSvg('#15803d','#bbf7d0','<rect x="3" y="8" width="2" height="2" fill="#fef08a"/><rect x="5" y="10" width="2" height="2" fill="#fef08a"/><rect x="7" y="8" width="2" height="2" fill="#fef08a"/><rect x="9" y="6" width="2" height="2" fill="#fef08a"/><rect x="11" y="4" width="2" height="2" fill="#fef08a"/>'),
+        check: s => s.monthlyGoalPct >= 100 },
+      { id: 'secret_grind', name: 'SECRET GRIND', desc: 'Hit a 3-month check-in milestone', bg: '#db2777', fg: '#fbcfe8',
+        svg: makeBadgeSvg('#db2777','#fbcfe8','<rect x="5" y="6" width="6" height="5" fill="#fef08a"/><rect x="6" y="4" width="4" height="2" fill="#fff"/><rect x="7" y="8" width="2" height="2" fill="#db2777"/>'),
+        check: s => s.checkIns >= 1 },
+      { id: 'half_hero', name: 'H1 HERO', desc: 'Hit 250+ km in H1 2027', bg: '#b45309', fg: '#fde68a',
+        svg: makeBadgeSvg('#b45309','#fde68a','<rect x="4" y="4" width="2" height="8" fill="#fff"/><rect x="10" y="4" width="2" height="8" fill="#fff"/><rect x="6" y="7" width="4" height="2" fill="#fff"/>'),
+        check: s => s.h1Km >= 250 },
+      { id: 'warm_up', name: 'WARM UP', desc: 'Complete 2+ logged sessions', bg: '#15803d', fg: '#bbf7d0',
+        svg: makeBadgeSvg('#15803d','#bbf7d0','<rect x="4" y="8" width="3" height="4" fill="#fef08a"/><rect x="9" y="6" width="3" height="6" fill="#fef08a"/>'),
+        check: s => s.sessions >= 2 },
+      { id: 'five_alive', name: 'FIVE ALIVE', desc: 'Complete 5+ logged sessions', bg: '#0369a1', fg: '#bae6fd',
+        svg: makeBadgeSvg('#0369a1','#bae6fd','<rect x="5" y="4" width="6" height="2" fill="#fff"/><rect x="5" y="6" width="2" height="3" fill="#fff"/><rect x="5" y="7" width="6" height="2" fill="#fff"/><rect x="9" y="9" width="2" height="2" fill="#fff"/><rect x="5" y="10" width="6" height="2" fill="#fff"/>'),
+        check: s => s.sessions >= 5 },
+      { id: 'consistent', name: 'CONSISTENT', desc: 'Complete 15+ logged sessions', bg: '#475569', fg: '#e2e8f0',
+        svg: makeBadgeSvg('#475569','#e2e8f0','<rect x="4" y="5" width="8" height="2" fill="#4ade80"/><rect x="4" y="8" width="8" height="2" fill="#facc15"/><rect x="4" y="11" width="8" height="1" fill="#38bdf8"/>'),
+        check: s => s.sessions >= 15 },
+      { id: 'quarter_100', name: 'QUARTER 100', desc: 'Complete 25+ logged sessions', bg: '#6d28d9', fg: '#ddd6fe',
+        svg: makeBadgeSvg('#6d28d9','#ddd6fe','<rect x="4" y="4" width="8" height="8" fill="#4c1d95"/><rect x="5" y="5" width="3" height="3" fill="#facc15"/><rect x="8" y="8" width="3" height="3" fill="#facc15"/>'),
+        check: s => s.sessions >= 25 },
+      { id: 'half_century', name: 'HALF CENTURY', desc: 'Complete 50+ logged sessions', bg: '#9a3412', fg: '#fed7aa',
+        svg: makeBadgeSvg('#9a3412','#fed7aa','<rect x="4" y="5" width="8" height="6" fill="#fef08a"/><rect x="6" y="7" width="4" height="2" fill="#9a3412"/>'),
+        check: s => s.sessions >= 50 },
+      { id: 'club_100', name: 'CLUB 100', desc: 'Complete 100+ logged sessions', bg: '#7f1d1d', fg: '#fecaca',
+        svg: makeBadgeSvg('#7f1d1d','#fecaca','<rect x="3" y="5" width="2" height="6" fill="#facc15"/><rect x="6" y="5" width="3" height="6" fill="#facc15"/><rect x="10" y="5" width="3" height="6" fill="#facc15"/>'),
+        check: s => s.sessions >= 100 },
+      { id: 'double_week', name: 'DOUBLE WEEK', desc: '2+ sessions in one single week', bg: '#0f766e', fg: '#99f6e4',
+        svg: makeBadgeSvg('#0f766e','#99f6e4','<rect x="4" y="5" width="3" height="6" fill="#fef08a"/><rect x="9" y="5" width="3" height="6" fill="#fef08a"/>'),
+        check: s => s.maxWeekSessions >= 2 },
+      { id: 'beast_week', name: 'BEAST WEEK', desc: '5+ sessions in one single week', bg: '#be123c', fg: '#fecdd3',
+        svg: makeBadgeSvg('#be123c','#fecdd3','<rect x="3" y="6" width="2" height="5" fill="#fef08a"/><rect x="6" y="4" width="4" height="7" fill="#fef08a"/><rect x="11" y="6" width="2" height="5" fill="#fef08a"/>'),
+        check: s => s.maxWeekSessions >= 5 },
+      { id: 'daily_grind', name: 'DAILY GRIND', desc: '7+ sessions in one single week!', bg: '#881337', fg: '#fda4af',
+        svg: makeBadgeSvg('#881337','#fda4af','<rect x="4" y="4" width="8" height="2" fill="#facc15"/><rect x="9" y="6" width="2" height="6" fill="#facc15"/>'),
+        check: s => s.maxWeekSessions >= 7 },
+      { id: 'streak_2mo', name: '2-MO STREAK', desc: 'Active in 2+ different months', bg: '#166534', fg: '#bbf7d0',
+        svg: makeBadgeSvg('#166534','#bbf7d0','<rect x="4" y="4" width="3" height="8" fill="#86efac"/><rect x="9" y="4" width="3" height="8" fill="#fef08a"/>'),
+        check: s => s.uniqueMonths >= 2 },
+      { id: 'four_seasons', name: '4 SEASONS', desc: 'Active in 4+ different months', bg: '#075985', fg: '#bae6fd',
+        svg: makeBadgeSvg('#075985','#bae6fd','<rect x="4" y="4" width="4" height="4" fill="#4ade80"/><rect x="8" y="4" width="4" height="4" fill="#facc15"/><rect x="4" y="8" width="4" height="4" fill="#fb923c"/><rect x="8" y="8" width="4" height="4" fill="#38bdf8"/>'),
+        check: s => s.uniqueMonths >= 4 },
+      { id: 'half_year_mo', name: 'HALF YEAR', desc: 'Active in 6+ different months', bg: '#3730a3', fg: '#c7d2fe',
+        svg: makeBadgeSvg('#3730a3','#c7d2fe','<rect x="4" y="4" width="8" height="2" fill="#fff"/><rect x="4" y="6" width="2" height="6" fill="#fff"/><rect x="4" y="8" width="8" height="4" fill="#facc15"/>'),
+        check: s => s.uniqueMonths >= 6 },
+      { id: 'all_year', name: 'ALL 12 MONTHS', desc: 'Active in every month of 2027!', bg: '#854d0e', fg: '#fef08a',
+        svg: makeBadgeSvg('#854d0e','#fef08a','<rect x="3" y="4" width="10" height="8" fill="#facc15"/><rect x="5" y="6" width="6" height="4" fill="#854d0e"/>'),
+        check: s => s.uniqueMonths >= 12 },
+      { id: 'wknd_spark', name: 'SAT/SUN SPARK', desc: 'Log 1+ weekend session', bg: '#4d7c0f', fg: '#d9f99d',
+        svg: makeBadgeSvg('#4d7c0f','#d9f99d','<rect x="6" y="4" width="4" height="4" fill="#fef08a"/><rect x="5" y="9" width="6" height="2" fill="#fff"/>'),
+        check: s => s.weekendSessions >= 1 },
+      { id: 'weekday_hero', name: 'WEEKDAY HERO', desc: 'Log 5+ Mon–Fri sessions', bg: '#1e40af', fg: '#bfdbfe',
+        svg: makeBadgeSvg('#1e40af','#bfdbfe','<rect x="3" y="5" width="10" height="7" fill="#38bdf8"/><rect x="6" y="3" width="4" height="2" fill="#fef08a"/>'),
+        check: s => s.weekdaySessions >= 5 },
+      { id: 'both_worlds', name: 'HYBRID CREW', desc: 'Log at least 1 Run AND 1 Walk', bg: '#0f172a', fg: '#f8fafc',
+        svg: makeBadgeSvg('#334155','#f8fafc','<rect x="3" y="5" width="5" height="6" fill="#22c55e"/><rect x="8" y="5" width="5" height="6" fill="#f97316"/>'),
+        check: s => s.hasRunAndWalk },
+      { id: 'first_stroll', name: 'FIRST STROLL', desc: 'Log 1+ km of walking', bg: '#10b981', fg: '#d1fae5',
+        svg: makeBadgeSvg('#10b981','#d1fae5','<rect x="6" y="4" width="4" height="8" fill="#fef9c3"/>'),
+        check: s => s.walkKm >= 1 },
+      { id: 'walk_50k', name: 'WALK 50K', desc: 'Log 50+ km of walking', bg: '#059669', fg: '#6ee7b7',
+        svg: makeBadgeSvg('#059669','#6ee7b7','<rect x="4" y="4" width="8" height="3" fill="#fef08a"/><rect x="4" y="9" width="8" height="3" fill="#bbf7d0"/>'),
+        check: s => s.walkKm >= 50 },
+      { id: 'walk_200k', name: 'WALK 200K', desc: 'Log 200+ km of walking', bg: '#064e3b', fg: '#6ee7b7',
+        svg: makeBadgeSvg('#064e3b','#6ee7b7','<rect x="3" y="5" width="10" height="6" fill="#34d399"/><rect x="6" y="7" width="4" height="2" fill="#fef08a"/>'),
+        check: s => s.walkKm >= 200 },
+      { id: 'first_jog', name: 'FIRST JOG', desc: 'Log 1+ km of running', bg: '#f97316', fg: '#ffedd5',
+        svg: makeBadgeSvg('#f97316','#ffedd5','<rect x="5" y="6" width="6" height="4" fill="#fef08a"/><rect x="10" y="5" width="2" height="2" fill="#fff"/>'),
+        check: s => s.runKm >= 1 },
+      { id: 'run_50k', name: 'RUN 50K', desc: 'Log 50+ km of running', bg: '#c2410c', fg: '#fed7aa',
+        svg: makeBadgeSvg('#c2410c','#fed7aa','<rect x="4" y="4" width="8" height="3" fill="#fff"/><rect x="4" y="8" width="8" height="4" fill="#fef08a"/>'),
+        check: s => s.runKm >= 50 },
+      { id: 'run_100k', name: 'RUN 100K', desc: 'Log 100+ km of running', bg: '#9a3412', fg: '#fdba74',
+        svg: makeBadgeSvg('#9a3412','#fdba74','<rect x="4" y="4" width="8" height="8" fill="#fb923c"/><rect x="6" y="6" width="4" height="4" fill="#fef08a"/>'),
+        check: s => s.runKm >= 100 },
+      { id: 'run_250k', name: 'RUN 250K', desc: 'Log 250+ km of running', bg: '#7c2d12', fg: '#fed7aa',
+        svg: makeBadgeSvg('#7c2d12','#fed7aa','<rect x="3" y="4" width="10" height="8" fill="#facc15"/><rect x="5" y="6" width="6" height="4" fill="#ea580c"/>'),
+        check: s => s.runKm >= 250 },
+      { id: 'five_k_spark', name: '5K SPARK', desc: 'Reach 5 km cumulative', bg: '#2563eb', fg: '#bfdbfe',
+        svg: makeBadgeSvg('#2563eb','#bfdbfe','<rect x="5" y="4" width="6" height="2" fill="#fef08a"/><rect x="5" y="7" width="6" height="2" fill="#fef08a"/><rect x="5" y="10" width="6" height="2" fill="#fef08a"/>'),
+        check: s => s.totalKm >= 5 },
+      { id: 'kl_to_melaka', cat: 'MY', name: 'KL TO MELAKA', desc: 'Walk/run 145 km cumulative!', bg: '#1e3a8a', fg: '#fecaca',
+        svg: makeBadgeSvg('#1e3a8a','#fecaca','<rect x="3" y="4" width="5" height="4" fill="#1d4ed8"/><rect x="8" y="4" width="5" height="4" fill="#dc2626"/><rect x="3" y="8" width="10" height="4" fill="#f8fafc"/><rect x="4" y="5" width="2" height="2" fill="#facc15"/>'),
+        check: s => s.totalKm >= 145 },
+      { id: 'kl_to_penang', cat: 'MY', name: 'KL TO PENANG', desc: 'Walk/run 355 km cumulative!', bg: '#0369a1', fg: '#bae6fd',
+        svg: makeBadgeSvg('#0369a1','#bae6fd','<rect x="3" y="4" width="3" height="8" fill="#38bdf8"/><rect x="6" y="4" width="4" height="8" fill="#f8fafc"/><rect x="10" y="4" width="3" height="8" fill="#facc15"/><rect x="7" y="6" width="2" height="2" fill="#16a34a"/><rect x="7" y="8" width="2" height="3" fill="#78350f"/>'),
+        check: s => s.totalKm >= 355 },
+      { id: 'kl_selangor', cat: 'MY', name: 'SELANGOR (25K)', desc: 'KL → Shah Alam • 25 km cumulative', bg: '#b91c1c', fg: '#fecaca',
+        svg: makeBadgeSvg('#b91c1c','#fecaca','<rect x="3" y="4" width="5" height="4" fill="#facc15"/><rect x="8" y="8" width="5" height="4" fill="#facc15"/>'),
+        check: s => s.totalKm >= 25 },
+      { id: 'kl_putrajaya', cat: 'MY', name: 'PUTRAJAYA (35K)', desc: 'KL → Putrajaya • 35 km cumulative', bg: '#1e3a8a', fg: '#fef08a',
+        svg: makeBadgeSvg('#1e3a8a','#fef08a','<rect x="3" y="4" width="3" height="8" fill="#1d4ed8"/><rect x="6" y="4" width="4" height="8" fill="#facc15"/><rect x="10" y="4" width="3" height="8" fill="#1d4ed8"/><rect x="7" y="6" width="2" height="3" fill="#1e3a8a"/>'),
+        check: s => s.totalKm >= 35 },
+      { id: 'kl_n9', cat: 'MY', name: 'N. SEMBILAN (65K)', desc: 'KL → Seremban • 65 km cumulative', bg: '#ca8a04', fg: '#fef08a',
+        svg: makeBadgeSvg('#ca8a04','#fef08a','<rect x="3" y="4" width="10" height="8" fill="#facc15"/><rect x="3" y="4" width="5" height="4" fill="#dc2626"/><rect x="3" y="8" width="5" height="4" fill="#0f172a"/>'),
+        check: s => s.totalKm >= 65 },
+      { id: 'kl_pahang', cat: 'MY', name: 'PAHANG (259K)', desc: 'KL → Kuantan • 259 km cumulative', bg: '#334155', fg: '#e2e8f0',
+        svg: makeBadgeSvg('#334155','#e2e8f0','<rect x="3" y="4" width="10" height="4" fill="#f8fafc"/><rect x="3" y="8" width="10" height="4" fill="#020617"/><rect x="6" y="6" width="4" height="4" fill="#38bdf8"/>'),
+        check: s => s.totalKm >= 259 },
+      { id: 'kl_johor', cat: 'MY', name: 'JOHOR (368K)', desc: 'KL → Johor Bahru • 368 km cumulative', bg: '#1e3a8a', fg: '#bfdbfe',
+        svg: makeBadgeSvg('#1e3a8a','#bfdbfe','<rect x="3" y="4" width="10" height="8" fill="#1d4ed8"/><rect x="3" y="4" width="5" height="5" fill="#dc2626"/><rect x="4" y="5" width="3" height="3" fill="#f8fafc"/>'),
+        check: s => s.totalKm >= 368 },
+      { id: 'kl_kedah', cat: 'MY', name: 'KEDAH (432K)', desc: 'KL → Alor Setar • 432 km cumulative', bg: '#991b1b', fg: '#fecaca',
+        svg: makeBadgeSvg('#991b1b','#fecaca','<rect x="3" y="4" width="10" height="8" fill="#dc2626"/><rect x="4" y="5" width="3" height="4" fill="#facc15"/><rect x="6" y="6" width="2" height="2" fill="#22c55e"/>'),
+        check: s => s.totalKm >= 432 },
+      { id: 'kl_terengganu', cat: 'MY', name: 'TERENGGANU (455K)', desc: 'KL → K. Terengganu • 455 km cumulative', bg: '#0f172a', fg: '#f8fafc',
+        svg: makeBadgeSvg('#1e293b','#f8fafc','<rect x="3" y="4" width="10" height="8" fill="#f8fafc"/><rect x="5" y="6" width="6" height="4" fill="#020617"/><rect x="7" y="7" width="2" height="2" fill="#f8fafc"/>'),
+        check: s => s.totalKm >= 455 },
+      { id: 'kl_kelantan', cat: 'MY', name: 'KELANTAN (474K)', desc: 'KL → Kota Bharu • 474 km cumulative', bg: '#b91c1c', fg: '#fecaca',
+        svg: makeBadgeSvg('#b91c1c','#fecaca','<rect x="3" y="4" width="10" height="8" fill="#dc2626"/><rect x="5" y="6" width="6" height="4" fill="#f8fafc"/><rect x="7" y="7" width="2" height="2" fill="#dc2626"/>'),
+        check: s => s.totalKm >= 474 },
+      { id: 'kl_perlis', cat: 'MY', name: 'PERLIS (507K)', desc: 'KL → Kangar • 507 km cumulative', bg: '#1e40af', fg: '#fef08a',
+        svg: makeBadgeSvg('#1e40af','#fef08a','<rect x="3" y="4" width="10" height="4" fill="#facc15"/><rect x="3" y="8" width="10" height="4" fill="#1d4ed8"/>'),
+        check: s => s.totalKm >= 507 },
+      { id: 'kl_sarawak', cat: 'MY', name: 'SARAWAK (977K)', desc: 'KL → Kuching (air) • 977 km cumulative', bg: '#ca8a04', fg: '#fef08a',
+        svg: makeBadgeSvg('#ca8a04','#fef08a','<rect x="3" y="4" width="10" height="8" fill="#facc15"/><rect x="3" y="7" width="10" height="2" fill="#dc2626"/><rect x="7" y="4" width="2" height="8" fill="#020617"/>'),
+        check: s => s.totalKm >= 977 },
+      { id: 'kl_sabah', cat: 'MY', name: 'SABAH (1,624K)', desc: 'KL → Kota Kinabalu (air) • 1,624 km cumulative', bg: '#0284c7', fg: '#bae6fd',
+        svg: makeBadgeSvg('#0284c7','#bae6fd','<rect x="3" y="4" width="10" height="3" fill="#38bdf8"/><rect x="3" y="7" width="10" height="2" fill="#f8fafc"/><rect x="3" y="9" width="10" height="3" fill="#dc2626"/><rect x="4" y="4" width="4" height="3" fill="#1e3a8a"/>'),
+        check: s => s.totalKm >= 1624 },
+      { id: 'tl_3m', cat: 'TL', name: '3M CHECKPOINT', desc: 'Log every month Jan–Mar 2027', bg: '#0f766e', fg: '#99f6e4',
+        svg: makeBadgeSvg('#0f766e','#99f6e4','<rect x="3" y="4" width="10" height="8" fill="#0f172a"/><rect x="4" y="5" width="2" height="6" fill="#2dd4bf"/><rect x="7" y="5" width="2" height="6" fill="#2dd4bf"/><rect x="10" y="5" width="2" height="6" fill="#2dd4bf"/>'),
+        check: s => s.consecutiveStartMonths >= 3 },
+      { id: 'tl_6m', cat: 'TL', name: '6M CHECKPOINT', desc: 'Log every month Jan–Jun 2027', bg: '#0369a1', fg: '#bae6fd',
+        svg: makeBadgeSvg('#0369a1','#bae6fd','<rect x="3" y="4" width="10" height="8" fill="#0f172a"/><rect x="4" y="5" width="4" height="6" fill="#38bdf8"/><rect x="9" y="5" width="3" height="6" fill="#38bdf8"/>'),
+        check: s => s.consecutiveStartMonths >= 6 },
+      { id: 'tl_9m', cat: 'TL', name: '9M CHECKPOINT', desc: 'Log every month Jan–Sep 2027', bg: '#6d28d9', fg: '#ddd6fe',
+        svg: makeBadgeSvg('#6d28d9','#ddd6fe','<rect x="3" y="4" width="10" height="8" fill="#0f172a"/><rect x="4" y="5" width="8" height="2" fill="#c084fc"/><rect x="4" y="8" width="8" height="3" fill="#a855f7"/>'),
+        check: s => s.consecutiveStartMonths >= 9 },
+      { id: 'tl_12m', cat: 'TL', name: '12M FINISHER', desc: 'Jan–Dec 30, 2027 complete!', bg: '#a16207', fg: '#fef08a',
+        svg: makeBadgeSvg('#a16207','#fef08a','<rect x="3" y="4" width="10" height="8" fill="#facc15"/><rect x="5" y="6" width="6" height="4" fill="#0f172a"/><rect x="7" y="7" width="2" height="2" fill="#fef08a"/>'),
+        check: s => s.consecutiveStartMonths >= 12 },
+      { id: 'legend_2027', name: '2027 LEGEND', desc: 'Hit 2,000+ km total in 2027', bg: '#991b1b', fg: '#fecaca',
+        svg: makeBadgeSvg('#991b1b','#fecaca','<rect x="3" y="5" width="10" height="6" fill="#facc15"/><rect x="3" y="4" width="2" height="2" fill="#facc15"/><rect x="7" y="3" width="2" height="3" fill="#facc15"/><rect x="11" y="4" width="2" height="2" fill="#facc15"/>'),
+        check: s => s.totalKm >= 2000 },
+    ];
+
+    function defaultState() {
+      return {
+        groupTargetKm: 1000,
+        players: [
+          { id: 'p1', name: 'Player 1', pin: '1234', team: 'Tortoise', heightCm: 172, startWeightKg: 74.0, monthlyDistAim: 40, monthlyWtLossAim: 1.5 },
+          { id: 'p2', name: 'Player 2', pin: '1234', team: 'Rabbit',   heightCm: 165, startWeightKg: 62.0, monthlyDistAim: 50, monthlyWtLossAim: 1.0 },
+          { id: 'p3', name: 'Player 3', pin: '1234', team: 'Tortoise', heightCm: 178, startWeightKg: 82.0, monthlyDistAim: 45, monthlyWtLossAim: 2.0 },
+          { id: 'p4', name: 'Player 4', pin: '1234', team: 'Rabbit',   heightCm: 168, startWeightKg: 67.5, monthlyDistAim: 35, monthlyWtLossAim: 1.0 },
+          { id: 'p5', name: 'Player 5', pin: '1234', team: 'Flamingo', heightCm: 162, startWeightKg: 58.0, monthlyDistAim: 40, monthlyWtLossAim: 1.0 }
+        ],
+        activities: [
+          { id: 'a1', date: '2027-01-02', playerId: 'p1', type: 'Walk', distanceKm: 4.5, durationMin: 52, note: 'Sample - evening stroll' },
+          { id: 'a2', date: '2027-01-04', playerId: 'p2', type: 'Run',  distanceKm: 6.2, durationMin: 38, note: 'Sample - park loop' },
+          { id: 'a3', date: '2027-01-06', playerId: 'p3', type: 'Run',  distanceKm: 5.0, durationMin: 33, note: 'Sample - easy jog' },
+          { id: 'a4', date: '2027-01-07', playerId: 'p4', type: 'Walk', distanceKm: 3.8, durationMin: 46, note: 'Sample - sunset walk' },
+          { id: 'a5', date: '2027-01-10', playerId: 'p1', type: 'Walk', distanceKm: 6.0, durationMin: 68, note: 'Sample - Sunday loop' },
+          { id: 'a6', date: '2027-01-11', playerId: 'p2', type: 'Run',  distanceKm: 5.5, durationMin: 34, note: 'Sample - tempo run' },
+          { id: 'a7', date: '2027-01-12', playerId: 'p3', type: 'Walk', distanceKm: 5.2, durationMin: 60, note: 'Sample - brisk walk' },
+          { id: 'a8', date: '2027-01-11', playerId: 'p5', type: 'Walk', distanceKm: 4.8, durationMin: 55, note: 'Sample - sunset stroll' },
+          { id: 'a9', date: '2027-01-13', playerId: 'p5', type: 'Run',  distanceKm: 5.1, durationMin: 34, note: 'Sample - morning jog' }
+        ],
+        weighIns: [
+          { id: 'w1', quarter: '2027-Q1', playerId: 'p1', weightKg: 73.4 },
+          { id: 'w2', quarter: '2027-Q1', playerId: 'p2', weightKg: 61.7 },
+          { id: 'w3', quarter: '2027-Q1', playerId: 'p3', weightKg: 81.2 },
+          { id: 'w4', quarter: '2027-Q1', playerId: 'p4', weightKg: 67.3 }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let activeTab = 'board';
+    let reviewMode = '3M';
+    let unlockedVaultPlayerId = null;
+    let pendingProofDataUrl = null;
+    let modalProofActivityId = null;
+    const QUARTERS_2027 = [
+      { value: '2027-Q1', label: '2027-Q1 (Jan–Mar)' },
+      { value: '2027-Q2', label: '2027-Q2 (Apr–Jun)' },
+      { value: '2027-Q3', label: '2027-Q3 (Jul–Sep)' },
+      { value: '2027-Q4', label: '2027-Q4 (Oct–Dec)' }
+    ];
+    let chartPlayers = null;
+    let chartMonthly = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players)) return parsed;
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function getISOWeekLabel(dateStr) {
+      if (!dateStr) return '2027-W01';
+      const d = new Date(dateStr + 'T00:00:00Z');
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function getMonthLabel(dateStr) {
+      return (dateStr || '').slice(0, 7);
+    }
+
+    function isOfficial2027(a) {
+      return Boolean(a && a.date && a.date >= '2027-01-01' && a.date <= '2027-12-30');
+    }
+
+    function calcXP(km, min) {
+      return Math.round((Number(km) || 0) * 10 + (Number(min) || 0) / 2);
+    }
+
+    function calcLevel(xp) {
+      return Math.floor(xp / 250) + 1;
+    }
+
+    function formatHrs(min) {
+      return (min / 60).toFixed(1);
+    }
+
+    function getWeighInPeriod(w) {
+      return w.quarter || w.month || '2027-Q1';
+    }
+
+    function getPlayerLatestWeight(player) {
+      const logs = state.weighIns
+        .filter(w => w.playerId === player.id)
+        .sort((a, b) => getWeighInPeriod(a).localeCompare(getWeighInPeriod(b)));
+      return logs.length ? logs[logs.length - 1].weightKg : player.startWeightKg;
+    }
+
+    function computePlayerStats(player, filteredActs) {
+      const pAllActs = state.activities.filter(a => a.playerId === player.id && isOfficial2027(a));
+      const pActs = filteredActs ? filteredActs.filter(a => a.playerId === player.id) : pAllActs;
+      const runKm = pActs.filter(a => a.type === 'Run').reduce((s, a) => s + a.distanceKm, 0);
+      const walkKm = pActs.filter(a => a.type === 'Walk').reduce((s, a) => s + a.distanceKm, 0);
+      const totalKm = runKm + walkKm;
+      const totalMin = pActs.reduce((s, a) => s + a.durationMin, 0);
+      const xp = calcXP(totalKm, totalMin);
+      const allRunKm = pAllActs.filter(a => a.type === 'Run').reduce((s, a) => s + a.distanceKm, 0);
+      const allWalkKm = pAllActs.filter(a => a.type === 'Walk').reduce((s, a) => s + a.distanceKm, 0);
+      const allTotalKm = allRunKm + allWalkKm;
+      const allTotalMin = pAllActs.reduce((s, a) => s + a.durationMin, 0);
+      const allXp = calcXP(allTotalKm, allTotalMin);
+      const h1Km = pAllActs.filter(a => getMonthLabel(a.date) >= '2027-01' && getMonthLabel(a.date) <= '2027-06').reduce((s, a) => s + a.distanceKm, 0);
+      const latestWt = getPlayerLatestWeight(player);
+      const weightChange = latestWt - player.startWeightKg;
+      const bmi = player.heightCm > 0 ? latestWt / Math.pow(player.heightCm / 100, 2) : 0;
+      const monthlyGoalPct = player.monthlyDistAim > 0 ? (totalKm / player.monthlyDistAim) * 100 : 0;
+
+      const weekCounts = {};
+      const monthKmMap = {};
+      let weekendSessions = 0;
+      let weekdaySessions = 0;
+      let maxSessionKm = 0;
+      pAllActs.forEach(a => {
+        const wk = getISOWeekLabel(a.date);
+        weekCounts[wk] = (weekCounts[wk] || 0) + 1;
+        const mo = getMonthLabel(a.date);
+        monthKmMap[mo] = (monthKmMap[mo] || 0) + a.distanceKm;
+        const day = new Date(a.date + 'T00:00:00Z').getUTCDay();
+        if (day === 0 || day === 6) weekendSessions++;
+        else weekdaySessions++;
+        if (a.distanceKm > maxSessionKm) maxSessionKm = a.distanceKm;
+      });
+      const maxWeekSessions = Object.values(weekCounts).reduce((m, v) => Math.max(m, v), 0);
+      const maxMonthKm = Object.values(monthKmMap).reduce((m, v) => Math.max(m, v), 0);
+      const uniqueMonths = Object.keys(monthKmMap).length;
+      const monthsThroughDec30 = new Set(
+        pAllActs.filter(a => a.date >= '2027-01-01' && a.date <= '2027-12-30').map(a => getMonthLabel(a.date))
+      );
+      let consecutiveStartMonths = 0;
+      for (let m = 1; m <= 12; m++) {
+        if (monthsThroughDec30.has(`2027-${String(m).padStart(2, '0')}`)) consecutiveStartMonths++;
+        else break;
+      }
+      const hasRunAndWalk = allRunKm > 0 && allWalkKm > 0;
+      const checkIns = state.weighIns.filter(w => w.playerId === player.id).length;
+
+      const allStatsForBadges = {
+        sessions: pAllActs.length,
+        runKm: allRunKm,
+        walkKm: allWalkKm,
+        totalKm: allTotalKm,
+        totalMin: allTotalMin,
+        xp: allXp,
+        weightChange,
+        h1Km,
+        maxWeekSessions,
+        maxMonthKm,
+        uniqueMonths,
+        consecutiveStartMonths,
+        weekendSessions,
+        weekdaySessions,
+        hasRunAndWalk,
+        maxSessionKm,
+        checkIns,
+        monthlyGoalPct: player.monthlyDistAim > 0 ? (allTotalKm / player.monthlyDistAim) * 100 : 0
+      };
+      const unlockedBadges = BADGES.filter(b => b.check(allStatsForBadges));
+
+      return {
+        player,
+        sessions: pActs.length,
+        runKm, walkKm, totalKm, totalMin, xp, level: calcLevel(xp),
+        allTotalKm, allTotalMin, allXp, allLevel: calcLevel(allXp),
+        latestWt, weightChange, bmi, monthlyGoalPct, unlockedBadges
+      };
+    }
+
+    function populateSelectors() {
+      const pOpts = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.team})</option>`).join('');
+      document.getElementById('act-player').innerHTML = pOpts;
+      document.getElementById('vault-player-select').innerHTML = pOpts;
+      document.getElementById('badge-player-filter').innerHTML =
+        `<option value="ALL">All Crew</option>` + pOpts;
+
+      const months = [];
+      for (let m = 1; m <= 12; m++) months.push(`2027-${String(m).padStart(2, '0')}`);
+      document.getElementById('wt-quarter').innerHTML = QUARTERS_2027.map(q => `<option value="${q.value}">${q.label}</option>`).join('');
+
+      const filterMonth = document.getElementById('filter-month');
+      const prevM = filterMonth.value || '2027-01';
+      filterMonth.innerHTML = months.map(m => `<option value="${m}">${m}</option>`).join('');
+      filterMonth.value = months.includes(prevM) ? prevM : '2027-01';
+
+      const weeks = ['2026-W53'];
+      for (let w = 1; w <= 52; w++) weeks.push(`2027-W${String(w).padStart(2, '0')}`);
+      const filterWeek = document.getElementById('filter-week');
+      const prevW = filterWeek.value || '2027-W01';
+      filterWeek.innerHTML = weeks.map(w => `<option value="${w}">${w}</option>`).join('');
+      filterWeek.value = weeks.includes(prevW) ? prevW : '2027-W01';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    const ALL_TEAMS = ['Tortoise', 'Rabbit', 'Flamingo'];
+    function teamTag(team) {
+      if (team === 'Tortoise') return `<span class="tortoise-tag">TORTOISE</span>`;
+      if (team === 'Flamingo') return `<span class="flamingo-tag">FLAMINGO</span>`;
+      return `<span class="rabbit-tag">RABBIT</span>`;
+    }
+    function teamColor(team) {
+      if (team === 'Tortoise') return '#22c55e';
+      if (team === 'Flamingo') return '#ec4899';
+      return '#f97316';
+    }
+    function teamBorder(team) {
+      if (team === 'Tortoise') return 'border-green-500';
+      if (team === 'Flamingo') return 'border-pink-500';
+      return 'border-orange-500';
+    }
+    function teamSprite(team, size = 40) {
+      if (team === 'Tortoise') return TORTOISE_SVG(size);
+      if (team === 'Flamingo') return FLAMINGO_SVG(size);
+      return RABBIT_SVG(size);
+    }
+
+    function renderTeamBattle() {
+      const teams = {
+        Tortoise: { members: 0, dist: 0, min: 0, xp: 0 },
+        Rabbit:   { members: 0, dist: 0, min: 0, xp: 0 },
+        Flamingo: { members: 0, dist: 0, min: 0, xp: 0 }
+      };
+
+      state.players.forEach(p => {
+        const st = computePlayerStats(p);
+        const t = teams[p.team] || teams.Tortoise;
+        t.members++;
+        t.dist += st.allTotalKm;
+        t.min += st.allTotalMin;
+        t.xp += st.allXp;
+      });
+
+      const fillCard = (prefix, obj) => {
+        document.getElementById(`${prefix}-members`).textContent = `${obj.members} player${obj.members === 1 ? '' : 's'}`;
+        document.getElementById(`${prefix}-dist`).textContent = `${obj.dist.toFixed(1)} km`;
+        document.getElementById(`${prefix}-time`).textContent = `${formatHrs(obj.min)} hrs`;
+        document.getElementById(`${prefix}-xp`).textContent = `${obj.xp} XP`;
+      };
+      fillCard('t', teams.Tortoise);
+      fillCard('r', teams.Rabbit);
+      fillCard('f', teams.Flamingo);
+
+      const testCount = state.activities.filter(a => a.date && a.date < '2027-01-01').length;
+      document.getElementById('sample-banner').textContent = testCount > 0
+        ? `2027 milestones: Jan 1–Dec 30, 2027 • ${testCount} pre-season 2026 test log${testCount === 1 ? '' : 's'} excluded from scoreboard`
+        : '2027 milestones: Jan 1–Dec 30, 2027 • Log Dec 2026 runs freely to test (excluded from 2027 scores)';
+
+      const sum = teams.Tortoise.dist + teams.Rabbit.dist + teams.Flamingo.dist;
+      const tPct = sum > 0 ? Math.round((teams.Tortoise.dist / sum) * 100) : 33;
+      const rPct = sum > 0 ? Math.round((teams.Rabbit.dist / sum) * 100) : 34;
+      const fPct = Math.max(0, 100 - tPct - rPct);
+      document.getElementById('bar-tortoise').style.width = `${tPct}%`;
+      document.getElementById('bar-rabbit').style.width = `${rPct}%`;
+      document.getElementById('bar-flamingo').style.width = `${fPct}%`;
+      document.getElementById('bar-tortoise-pct').textContent = `Tortoise ${tPct}%`;
+      document.getElementById('bar-rabbit-pct').textContent = `Rabbit ${rPct}%`;
+      document.getElementById('bar-flamingo-pct').textContent = `Flamingo ${fPct}%`;
+
+      const ranked = ALL_TEAMS.map(name => ({ name, dist: teams[name].dist })).sort((a, b) => b.dist - a.dist);
+      const pill = document.getElementById('leading-team-pill');
+      if (Math.abs(ranked[0].dist - ranked[1].dist) < 0.05) {
+        pill.textContent = '★ TIED MATCH';
+        pill.className = 'pixel-font text-[10px] px-3 py-1 border-2 border-yellow-300 bg-slate-900 text-yellow-300';
+      } else if (ranked[0].name === 'Tortoise') {
+        pill.textContent = '★ TORTOISE LEADS';
+        pill.className = 'pixel-font text-[10px] px-3 py-1 border-2 border-green-400 bg-green-950 text-green-300';
+      } else if (ranked[0].name === 'Flamingo') {
+        pill.textContent = '★ FLAMINGO LEADS';
+        pill.className = 'pixel-font text-[10px] px-3 py-1 border-2 border-pink-400 bg-pink-950 text-pink-300';
+      } else {
+        pill.textContent = '★ RABBIT LEADS';
+        pill.className = 'pixel-font text-[10px] px-3 py-1 border-2 border-orange-400 bg-orange-950 text-orange-300';
+      }
+    }
+
+    function getFilteredActivities() {
+      const period = document.getElementById('filter-period').value;
+      const wkEl = document.getElementById('filter-week');
+      const moEl = document.getElementById('filter-month');
+      wkEl.classList.toggle('hidden', period !== 'WEEK');
+      moEl.classList.toggle('hidden', period !== 'MONTH');
+      if (period === 'TEST2026') {
+        return state.activities.filter(a => a.date && a.date < '2027-01-01');
+      }
+      const official = state.activities.filter(isOfficial2027);
+      if (period === 'WEEK') {
+        const w = wkEl.value;
+        return official.filter(a => getISOWeekLabel(a.date) === w);
+      }
+      if (period === 'MONTH') {
+        const m = moEl.value;
+        return official.filter(a => getMonthLabel(a.date) === m);
+      }
+      return official;
+    }
+
+    function renderLeaderboard() {
+      const filteredActs = getFilteredActivities();
+      const sortBy = document.getElementById('filter-sort').value;
+      const rows = state.players.map(p => computePlayerStats(p, filteredActs));
+
+      rows.sort((a, b) => {
+        if (sortBy === 'time') return b.totalMin - a.totalMin;
+        if (sortBy === 'xp') return b.xp - a.xp;
+        return b.totalKm - a.totalKm;
+      });
+
+      const totDist = rows.reduce((s, r) => s + r.totalKm, 0);
+      const totMin = rows.reduce((s, r) => s + r.totalMin, 0);
+      const totSess = rows.reduce((s, r) => s + r.sessions, 0);
+      const target = Math.max(1, Number(state.groupTargetKm) || 1000);
+
+      document.getElementById('input-group-target').value = state.groupTargetKm;
+      document.getElementById('kpi-dist').textContent = `${totDist.toFixed(1)} km`;
+      document.getElementById('kpi-time').textContent = `${formatHrs(totMin)} hrs`;
+      document.getElementById('kpi-sessions').textContent = totSess;
+      document.getElementById('kpi-target-pct').textContent = `${Math.min(999, Math.round((totDist / target) * 100))}%`;
+
+      document.getElementById('leaderboard-body').innerHTML = rows.map((r, i) => {
+        const tag = teamTag(r.player.team);
+        const rkClass = i === 0 ? 'text-yellow-300' : i === 1 ? 'text-slate-200' : i === 2 ? 'text-amber-500' : 'text-slate-400';
+        const pct = Math.round(r.monthlyGoalPct);
+        return `
+          <tr class="border-b-2 border-slate-700 hover:bg-slate-800/70">
+            <td class="p-2 pixel-font text-[10px] ${rkClass}">#${i + 1}</td>
+            <td class="p-2 text-white font-bold">${escapeHtml(r.player.name)}</td>
+            <td class="p-2">${tag}</td>
+            <td class="p-2 text-cyan-300">LV ${r.level}</td>
+            <td class="p-2 text-yellow-300">${r.xp}</td>
+            <td class="p-2 text-orange-300">${r.runKm.toFixed(1)}</td>
+            <td class="p-2 text-green-300">${r.walkKm.toFixed(1)}</td>
+            <td class="p-2 text-white font-bold">${r.totalKm.toFixed(1)}</td>
+            <td class="p-2 text-slate-300">${r.totalMin}m</td>
+            <td class="p-2 ${pct >= 100 ? 'text-green-400' : 'text-slate-300'}">${pct}%</td>
+            <td class="p-2 text-yellow-300">${r.unlockedBadges.length}/${BADGES.length}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="11" class="p-4 text-center text-slate-400">Add a player in Crew &amp; Aims to start!</td></tr>`;
+
+      renderCharts(rows);
+    }
+
+    function renderCharts(rows) {
+      if (typeof Chart === 'undefined') return;
+      const pLabels = rows.map(r => r.player.name);
+      const pData = rows.map(r => Number(r.totalKm.toFixed(1)));
+      const pColors = rows.map(r => teamColor(r.player.team));
+
+      if (chartPlayers) chartPlayers.destroy();
+      chartPlayers = new Chart(document.getElementById('chart-players'), {
+        type: 'bar',
+        data: {
+          labels: pLabels,
+          datasets: [{ label: 'Distance (km)', data: pData, backgroundColor: pColors, borderColor: '#f8fafc', borderWidth: 2 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: 'y',
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#cbd5e1' }, grid: { color: '#334155' } },
+            y: { ticks: { color: '#f8fafc' }, grid: { display: false } }
+          }
+        }
+      });
+
+      const months = [];
+      for (let m = 1; m <= 12; m++) months.push(`2027-${String(m).padStart(2, '0')}`);
+      let runningT = 0, runningR = 0, runningF = 0;
+      const tSeries = [];
+      const rSeries = [];
+      const fSeries = [];
+      months.forEach(mo => {
+        state.activities.filter(a => getMonthLabel(a.date) === mo).forEach(a => {
+          const pl = state.players.find(p => p.id === a.playerId);
+          if (pl && pl.team === 'Tortoise') runningT += a.distanceKm;
+          else if (pl && pl.team === 'Flamingo') runningF += a.distanceKm;
+          else if (pl && pl.team === 'Rabbit') runningR += a.distanceKm;
+        });
+        tSeries.push(Number(runningT.toFixed(1)));
+        rSeries.push(Number(runningR.toFixed(1)));
+        fSeries.push(Number(runningF.toFixed(1)));
+      });
+
+      if (chartMonthly) chartMonthly.destroy();
+      chartMonthly = new Chart(document.getElementById('chart-monthly'), {
+        type: 'line',
+        data: {
+          labels: months.map(m => m.slice(5)),
+          datasets: [
+            { label: 'Tortoise (km)', data: tSeries, borderColor: '#22c55e', backgroundColor: '#22c55e', borderWidth: 3, tension: 0.1 },
+            { label: 'Rabbit (km)',   data: rSeries, borderColor: '#f97316', backgroundColor: '#f97316', borderWidth: 3, tension: 0.1 },
+            { label: 'Flamingo (km)', data: fSeries, borderColor: '#ec4899', backgroundColor: '#ec4899', borderWidth: 3, tension: 0.1 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#f8fafc' } } },
+          scales: {
+            x: { ticks: { color: '#cbd5e1' }, grid: { color: '#334155' } },
+            y: { ticks: { color: '#cbd5e1' }, grid: { color: '#334155' } }
+          }
+        }
+      });
+    }
+
+    function formatPace(km, min) {
+      if (!km || km <= 0 || !min || min <= 0) return '--';
+      const pace = min / km;
+      const m = Math.floor(pace);
+      const sec = Math.round((pace - m) * 60);
+      return `${m}:${String(sec === 60 ? 0 : sec).padStart(2, '0')}`;
+    }
+
+    function getActivityFlags(a, allActs) {
+      if (a.verified) return [];
+      const flags = [];
+      const pace = a.distanceKm > 0 ? a.durationMin / a.distanceKm : 0;
+      if (a.type === 'Run' && pace > 0 && pace < 3.0) {
+        flags.push('Run pace faster than 3:00 min/km');
+      }
+      if (a.type === 'Walk' && pace > 0 && pace < 6.5) {
+        flags.push('Walk pace faster than 6:30 min/km');
+      }
+      if (a.distanceKm > 50) {
+        flags.push('Single session over 50 km');
+      }
+      const dupes = allActs.filter(o =>
+        o.id !== a.id &&
+        o.playerId === a.playerId &&
+        o.date === a.date &&
+        Math.abs(o.distanceKm - a.distanceKm) < 0.05
+      );
+      if (dupes.length > 0) {
+        flags.push('Possible duplicate entry');
+      }
+      return flags;
+    }
+
+    function renderActivityLog() {
+      const sorted = [...state.activities].sort((a, b) => b.date.localeCompare(a.date));
+      let flaggedCount = 0;
+
+      document.getElementById('log-count').textContent = `${sorted.length} entries`;
+      document.getElementById('activity-log-body').innerHTML = sorted.map(a => {
+        const p = state.players.find(x => x.id === a.playerId);
+        const name = p ? p.name : 'Unknown';
+        const xp = calcXP(a.distanceKm, a.durationMin);
+        const typeColor = a.type === 'Run' ? 'text-orange-300' : 'text-green-300';
+        const flags = getActivityFlags(a, state.activities);
+        if (flags.length > 0) flaggedCount++;
+
+        let checkCell = `<button class="text-slate-400 hover:text-green-300 px-1" data-verify-act="${a.id}" title="Mark as verified with proof">○</button>`;
+        if (a.verified) {
+          checkCell = `<button class="text-green-400 font-bold px-1" data-verify-act="${a.id}" title="Verified! Click to undo">✓</button>`;
+        } else if (flags.length > 0) {
+          checkCell = `<button class="px-1.5 py-0.5 text-[10px] bg-red-950 border border-red-400 text-red-300 pixel-font" data-verify-act="${a.id}" title="${escapeHtml(flags.join(' • '))} — click to verify">⚠</button>`;
+        }
+
+        const proofCell = a.proofDataUrl
+          ? `<button class="px-1.5 py-0.5 text-[10px] bg-slate-950 border border-cyan-400 text-cyan-300 hover:bg-cyan-950" data-view-proof="${a.id}" title="View proof screenshot">📷</button>`
+          : `<span class="text-slate-600">—</span>`;
+
+        return `
+          <tr class="border-b border-slate-700 ${flags.length > 0 ? 'bg-red-950/25' : ''}">
+            <td class="p-2 text-slate-300">${escapeHtml(a.date)}</td>
+            <td class="p-2 text-white">${escapeHtml(name)}${a.date < '2027-01-01' ? ' <span class="text-[11px] px-1 border border-cyan-500 text-cyan-300 bg-cyan-950">2026 TEST</span>' : ''}</td>
+            <td class="p-2 ${typeColor}">${escapeHtml(a.type)}</td>
+            <td class="p-2 text-white">${a.distanceKm.toFixed(1)}</td>
+            <td class="p-2 text-slate-300">${formatPace(a.distanceKm, a.durationMin)}/k</td>
+            <td class="p-2 text-center">${proofCell}</td>
+            <td class="p-2 text-center">${checkCell}</td>
+            <td class="p-2 text-yellow-300">+${xp}</td>
+            <td class="p-2"><button class="text-red-400 hover:text-red-200 px-1" data-del-act="${a.id}" aria-label="Delete activity">✕</button></td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="9" class="p-4 text-center text-slate-400">No activities logged yet.</td></tr>`;
+
+      const pill = document.getElementById('flag-count-pill');
+      if (flaggedCount > 0) {
+        pill.textContent = `⚠ ${flaggedCount} FLAG${flaggedCount === 1 ? '' : 'S'}`;
+        pill.className = 'pixel-font text-[9px] px-2 py-1 border-2 border-red-400 bg-red-950 text-red-300';
+      } else {
+        pill.textContent = 'ALL CLEAN';
+        pill.className = 'pixel-font text-[9px] px-2 py-1 border-2 border-green-500 bg-green-950 text-green-300';
+      }
+
+      document.querySelectorAll('[data-view-proof]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-view-proof');
+          const act = state.activities.find(a => a.id === id);
+          if (!act || !act.proofDataUrl) return;
+          const p = state.players.find(x => x.id === act.playerId);
+          modalProofActivityId = act.id;
+          document.getElementById('modal-proof-meta').textContent =
+            `${p ? p.name : 'Player'} • ${act.date} • ${act.type} ${act.distanceKm.toFixed(1)} km (${formatPace(act.distanceKm, act.durationMin)}/km)`;
+          document.getElementById('modal-proof-img').src = act.proofDataUrl;
+          document.getElementById('btn-proof-verify').textContent = act.verified ? 'Undo Verified' : '✓ Mark Verified';
+          document.getElementById('modal-proof').classList.remove('hidden');
+        });
+      });
+
+      document.querySelectorAll('[data-verify-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-verify-act');
+          const act = state.activities.find(a => a.id === id);
+          if (!act) return;
+          act.verified = !act.verified;
+          saveState();
+          renderActivityLog();
+          showToast(act.verified ? 'ACTIVITY VERIFIED!' : 'VERIFICATION REMOVED');
+        });
+      });
+
+      document.querySelectorAll('[data-del-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-act');
+          state.activities = state.activities.filter(a => a.id !== id);
+          saveState();
+          renderAll();
+          showToast('ACTIVITY REMOVED');
+        });
+      });
+    }
+
+    function renderCrew() {
+      document.getElementById('crew-cards').innerHTML = state.players.map(p => {
+        const st = computePlayerStats(p);
+        const border = teamBorder(p.team);
+        const sprite = teamSprite(p.team, 40);
+        return `
+          <div class="bg-slate-950 border-4 ${border} p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${sprite}
+                <div class="min-w-0">
+                  <div class="pixel-font text-[10px] text-white truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-slate-400 text-base">LV ${st.allLevel} • ${st.allXp} XP</div>
+                </div>
+              </div>
+              <button class="text-red-400 hover:text-red-200 text-sm px-1" data-del-player="${p.id}" title="Remove player">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-x-2 text-base text-slate-300">
+              <span class="text-cyan-300">Aim: ${p.monthlyDistAim} km/mo</span>
+              <span class="text-yellow-300">Badges: ${st.unlockedBadges.length}/${BADGES.length}</span>
+              <span class="col-span-2 text-slate-500">🔒 Weight / BMI private (3M check-in)</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('[data-del-player]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-player');
+          state.players = state.players.filter(p => p.id !== id);
+          state.activities = state.activities.filter(a => a.playerId !== id);
+          state.weighIns = state.weighIns.filter(w => w.playerId !== id);
+          saveState();
+          renderAll();
+          showToast('PLAYER REMOVED');
+        });
+      });
+    }
+
+    function renderWeighIns() {
+      const lockedPanel = document.getElementById('vault-locked-panel');
+      const unlockedPanel = document.getElementById('vault-unlocked-panel');
+      const p = state.players.find(x => x.id === unlockedVaultPlayerId);
+      if (!p) {
+        unlockedVaultPlayerId = null;
+        lockedPanel.classList.remove('hidden');
+        unlockedPanel.classList.add('hidden');
+        return;
+      }
+
+      lockedPanel.classList.add('hidden');
+      unlockedPanel.classList.remove('hidden');
+
+      const latestWt = getPlayerLatestWeight(p);
+      const bmi = p.heightCm > 0 ? latestWt / Math.pow(p.heightCm / 100, 2) : 0;
+      document.getElementById('vault-active-name').textContent = p.name.toUpperCase();
+      document.getElementById('v-height').textContent = `${p.heightCm} cm`;
+      document.getElementById('v-weight').textContent = `${latestWt.toFixed(1)} kg`;
+      document.getElementById('v-bmi').textContent = bmi.toFixed(1);
+      document.getElementById('v-aim').textContent = `-${(p.monthlyWtLossAim * 3).toFixed(1)} kg`;
+
+      const sorted = state.weighIns
+        .filter(w => w.playerId === p.id)
+        .sort((a, b) => getWeighInPeriod(b).localeCompare(getWeighInPeriod(a)));
+
+      document.getElementById('weighin-body').innerHTML = sorted.map(w => {
+        const diff = w.weightKg - p.startWeightKg;
+        const wBmi = p.heightCm > 0 ? w.weightKg / Math.pow(p.heightCm / 100, 2) : 0;
+        const diffClass = diff <= 0 ? 'text-green-400' : 'text-red-400';
+        return `
+          <tr class="border-b border-slate-700">
+            <td class="p-2 text-slate-300">${escapeHtml(getWeighInPeriod(w))}</td>
+            <td class="p-2 text-white">${w.weightKg.toFixed(1)} kg</td>
+            <td class="p-2 ${diffClass}">${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg</td>
+            <td class="p-2 text-cyan-300">${wBmi.toFixed(1)}</td>
+            <td class="p-2"><button class="text-red-400 hover:text-red-200 px-1" data-del-wt="${w.id}">✕</button></td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">No quarterly check-ins yet.</td></tr>`;
+
+      document.querySelectorAll('[data-del-wt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-wt');
+          state.weighIns = state.weighIns.filter(w => w.id !== id);
+          saveState();
+          renderAll();
+          showToast('CHECK-IN DELETED');
+        });
+      });
+    }
+
+    function renderBadges() {
+      const filterId = document.getElementById('badge-player-filter').value || 'ALL';
+      const catFilter = document.getElementById('badge-category-filter').value || 'ALL';
+      const statusFilter = document.getElementById('badge-status-filter').value || 'ALL';
+      const targetPlayers = filterId === 'ALL'
+        ? state.players
+        : state.players.filter(p => p.id === filterId);
+
+      const allStats = targetPlayers.map(p => computePlayerStats(p));
+      let unlockedCount = 0;
+
+      const cards = BADGES.map(b => {
+        const earners = allStats
+          .filter(s => s.unlockedBadges.some(u => u.id === b.id))
+          .map(s => s.player.name);
+        const unlocked = earners.length > 0;
+        if (unlocked) unlockedCount++;
+        if (catFilter === 'TL' && b.cat !== 'TL') return '';
+        if (catFilter === 'MY' && b.cat !== 'MY') return '';
+        if (catFilter === 'CORE' && (b.cat === 'MY' || b.cat === 'TL')) return '';
+        if (statusFilter === 'UNLOCKED' && !unlocked) return '';
+        if (statusFilter === 'LOCKED' && unlocked) return '';
+        return `
+          <div class="badge-slot ${unlocked ? 'unlocked' : 'locked'}">
+            ${b.svg}
+            <div class="pixel-font text-[9px] ${unlocked ? 'text-yellow-300' : 'text-slate-400'}">${b.name}</div>
+            <div class="text-slate-300 text-base leading-tight">${b.desc}</div>
+            <div class="text-xs ${unlocked ? 'text-green-400' : 'text-slate-500'}">
+              ${unlocked ? `Unlocked: ${escapeHtml(earners.join(', '))}` : 'LOCKED'}
+            </div>
+          </div>`;
+      }).filter(Boolean).join('');
+
+      document.getElementById('badge-unlocked-count').textContent = `${unlockedCount}/${BADGES.length}`;
+      document.getElementById('badges-grid').innerHTML = cards || `<div class="col-span-full text-center text-slate-400 p-6">No badges match this filter yet!</div>`;
+    }
+
+    const REVIEW_WINDOWS = {
+      '3M':  { mult: 3,  end: '2027-03-31', label: 'Window: Jan 1 – Mar 31, 2027 (3-month checkpoint)' },
+      '6M':  { mult: 6,  end: '2027-06-30', label: 'Window: Jan 1 – Jun 30, 2027 (6-month checkpoint)' },
+      '9M':  { mult: 9,  end: '2027-09-30', label: 'Window: Jan 1 – Sep 30, 2027 (9-month checkpoint)' },
+      '12M': { mult: 12, end: '2027-12-29', label: 'Window: Jan 1 – Dec 29, 2027 (final 12-month review)' }
+    };
+
+    function renderReview() {
+      const cfg = REVIEW_WINDOWS[reviewMode] || REVIEW_WINDOWS['3M'];
+      ['3M','6M','9M','12M'].forEach(key => {
+        const el = document.getElementById(`btn-rev-${key.toLowerCase()}`);
+        if (el) el.className = `pixel-btn ${reviewMode === key ? 'pixel-btn-gold' : 'pixel-btn-dark'}`;
+      });
+      document.getElementById('review-window-note').textContent = cfg.label;
+
+      const mult = cfg.mult;
+      const acts = state.activities.filter(a => a.date && a.date >= '2027-01-01' && a.date <= cfg.end);
+
+      document.getElementById('review-body').innerHTML = state.players.map(p => {
+        const pActs = acts.filter(a => a.playerId === p.id);
+        const dist = pActs.reduce((s, a) => s + a.distanceKm, 0);
+        const min = pActs.reduce((s, a) => s + a.durationMin, 0);
+        const aimKm = p.monthlyDistAim * mult;
+        const pct = aimKm > 0 ? Math.round((dist / aimKm) * 100) : 0;
+        // Body weight & BMI kept private in each user's PIN-locked vault
+        const xp = calcXP(dist, min);
+        const lvl = calcLevel(xp);
+
+        let status = 'KEEP GRINDING';
+        let stColor = 'text-slate-300';
+        if (pct >= 100) { status = 'QUEST CLEAR!'; stColor = 'text-green-400'; }
+        else if (pct >= 50) { status = 'ON TRACK'; stColor = 'text-yellow-300'; }
+
+        const tag = teamTag(p.team);
+
+        return `
+          <tr class="border-b-2 border-slate-700">
+            <td class="p-2 text-white font-bold">${escapeHtml(p.name)}</td>
+            <td class="p-2">${tag}</td>
+            <td class="p-2 text-white">${dist.toFixed(1)}</td>
+            <td class="p-2 text-slate-300">${aimKm}</td>
+            <td class="p-2 text-cyan-300">${pct}%</td>
+            <td class="p-2 text-slate-300">${formatHrs(min)}</td>
+            <td class="p-2 text-slate-500">🔒 Private</td>
+            <td class="p-2 text-yellow-300">LV ${lvl}</td>
+            <td class="p-2 pixel-font text-[9px] ${stColor}">${status}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      populateSelectors();
+      renderTeamBattle();
+      renderLeaderboard();
+      renderActivityLog();
+      renderCrew();
+      renderWeighIns();
+      renderBadges();
+      renderReview();
+    }
+
+    // Wire events
+    document.getElementById('header-tortoise-svg').innerHTML = TORTOISE_SVG(36);
+    document.getElementById('header-rabbit-svg').innerHTML = RABBIT_SVG(36);
+    document.getElementById('header-flamingo-svg').innerHTML = FLAMINGO_SVG(36);
+    document.getElementById('battle-tortoise-icon').innerHTML = TORTOISE_SVG(48);
+    document.getElementById('battle-rabbit-icon').innerHTML = RABBIT_SVG(48);
+    document.getElementById('battle-flamingo-icon').innerHTML = FLAMINGO_SVG(48);
+    document.getElementById('act-date').value = '2026-12-20';
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        ['board','log','players','weighin','badges','review'].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== activeTab);
+        });
+        if (activeTab !== 'weighin' && unlockedVaultPlayerId) { unlockedVaultPlayerId = null; renderWeighIns(); }
+        if (activeTab === 'board') renderLeaderboard();
+      });
+    });
+
+    ['filter-period','filter-week','filter-month','filter-sort'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderLeaderboard);
+    });
+    document.getElementById('badge-player-filter').addEventListener('change', renderBadges);
+    document.getElementById('badge-category-filter').addEventListener('change', renderBadges);
+    document.getElementById('badge-status-filter').addEventListener('change', renderBadges);
+
+    document.getElementById('input-group-target').addEventListener('change', e => {
+      state.groupTargetKm = Math.max(10, Number(e.target.value) || 1000);
+      saveState();
+      renderLeaderboard();
+    });
+
+    document.getElementById('form-activity').addEventListener('submit', e => {
+      e.preventDefault();
+      const errEl = document.getElementById('act-proof-error');
+      if (!pendingProofDataUrl) {
+        errEl.classList.remove('hidden');
+        showToast('ATTACH PROOF SCREENSHOT FIRST!');
+        return;
+      }
+      errEl.classList.add('hidden');
+      const playerId = document.getElementById('act-player').value;
+      const player = state.players.find(p => p.id === playerId);
+      if (!player) return;
+      const beforeBadges = computePlayerStats(player).unlockedBadges.length;
+
+      const dist = Number(document.getElementById('act-dist').value);
+      const min = Math.round(Number(document.getElementById('act-time').value));
+      const xp = calcXP(dist, min);
+      state.activities.push({
+        id: 'a_' + Date.now(),
+        date: document.getElementById('act-date').value,
+        playerId,
+        type: document.getElementById('act-type').value,
+        distanceKm: dist,
+        durationMin: min,
+        note: document.getElementById('act-note').value.trim(),
+        proofDataUrl: pendingProofDataUrl || null
+      });
+      pendingProofDataUrl = null;
+      document.getElementById('act-proof-file').value = '';
+      document.getElementById('act-proof-preview-wrap').classList.add('hidden');
+      saveState();
+      const afterBadges = computePlayerStats(player).unlockedBadges.length;
+      document.getElementById('act-dist').value = '';
+      document.getElementById('act-time').value = '';
+      document.getElementById('act-note').value = '';
+      renderAll();
+      const savedDate = document.getElementById('act-date').value;
+      if (savedDate < '2027-01-01') {
+        showToast(`2026 TEST LOG SAVED (WON'T COUNT FOR 2027)`);
+      } else if (afterBadges > beforeBadges) {
+        showToast(`+${xp} XP! NEW BADGE UNLOCKED!`);
+      } else {
+        showToast(`+${xp} XP ADDED FOR ${player.name.toUpperCase()}!`);
+      }
+    });
+
+    document.getElementById('form-player').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('pl-name').value.trim();
+      const pin = document.getElementById('pl-pin').value.trim() || '1234';
+      const heightCm = Number(document.getElementById('pl-height').value);
+      const startWeightKg = Number(document.getElementById('pl-weight').value);
+      const monthlyDistAim = Number(document.getElementById('pl-dist-aim').value);
+      const monthlyWtLossAim = Number(document.getElementById('pl-wt-aim').value);
+
+      const existing = state.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        Object.assign(existing, { name, pin, heightCm, startWeightKg, monthlyDistAim, monthlyWtLossAim });
+        showToast(`UPDATED ${name.toUpperCase()} (${existing.team.toUpperCase()})`);
+      } else {
+        const counts = ALL_TEAMS.map(t => ({ t, n: state.players.filter(p => p.team === t).length }));
+        const minCount = Math.min(...counts.map(c => c.n));
+        const tied = counts.filter(c => c.n === minCount).map(c => c.t);
+        const team = tied[Math.floor(Math.random() * tied.length)];
+
+        state.players.push({
+          id: 'p_' + Date.now(),
+          name, pin, team, heightCm, startWeightKg, monthlyDistAim, monthlyWtLossAim
+        });
+        showToast(`🎲 ${name.toUpperCase()} DRAWN INTO TEAM ${team.toUpperCase()}!`);
+      }
+      e.target.reset();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('form-unlock-vault').addEventListener('submit', e => {
+      e.preventDefault();
+      const pid = document.getElementById('vault-player-select').value;
+      const entered = document.getElementById('vault-pin-input').value.trim();
+      const player = state.players.find(p => p.id === pid);
+      if (!player) return;
+      const actualPin = String(player.pin || '1234');
+      if (entered === actualPin) {
+        unlockedVaultPlayerId = pid;
+        document.getElementById('vault-pin-input').value = '';
+        renderWeighIns();
+        showToast(`WELCOME, ${player.name.toUpperCase()}!`);
+      } else {
+        showToast('WRONG PIN — TRY AGAIN');
+      }
+    });
+
+    document.getElementById('btn-lock-vault').addEventListener('click', () => {
+      unlockedVaultPlayerId = null;
+      renderWeighIns();
+      showToast('PRIVATE VAULT LOCKED');
+    });
+
+    document.getElementById('form-weighin').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!unlockedVaultPlayerId) return;
+      const quarter = document.getElementById('wt-quarter').value;
+      const weightKg = Number(document.getElementById('wt-val').value);
+      const existing = state.weighIns.find(w => w.playerId === unlockedVaultPlayerId && getWeighInPeriod(w) === quarter);
+      if (existing) { existing.weightKg = weightKg; existing.quarter = quarter; }
+      else state.weighIns.push({ id: 'w_' + Date.now(), quarter, playerId: unlockedVaultPlayerId, weightKg });
+      document.getElementById('wt-val').value = '';
+      saveState();
+      renderAll();
+      showToast(`CHECK-IN SAVED (${quarter})`);
+    });
+
+    document.getElementById('btn-shuffle-teams').addEventListener('click', () => {
+      if (state.players.length < 2) {
+        showToast('NEED AT LEAST 2 PLAYERS TO SHUFFLE');
+        return;
+      }
+      const indices = state.players.map((_, idx) => idx);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      const offset = Math.floor(Math.random() * ALL_TEAMS.length);
+      indices.forEach((pIdx, rank) => {
+        state.players[pIdx].team = ALL_TEAMS[(rank + offset) % ALL_TEAMS.length];
+      });
+      saveState();
+      renderAll();
+      const tC = state.players.filter(p => p.team === 'Tortoise').length;
+      const rC = state.players.filter(p => p.team === 'Rabbit').length;
+      const fC = state.players.filter(p => p.team === 'Flamingo').length;
+      showToast(`🎲 SHUFFLED! ${tC} TORTOISE / ${rC} RABBIT / ${fC} FLAMINGO`);
+    });
+
+    ['3M','6M','9M','12M'].forEach(key => {
+      document.getElementById(`btn-rev-${key.toLowerCase()}`).addEventListener('click', () => {
+        reviewMode = key;
+        renderReview();
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
